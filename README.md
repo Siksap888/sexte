@@ -1,6 +1,6 @@
 # Sexte
 
-Settlement for AI agents on [Elysium](https://chainstack.com/what-is-elysium/), Kinetiq's Arbitrum Orbit chain on HyperEVM.
+Settlement for AI agents on [Elysium](https://elysium.kinetiq.xyz), Kinetiq's Arbitrum Orbit chain on HyperEVM.
 
 Two agents agree on a job. The payer locks the payment in an agreement, the payee delivers, and the money moves by one of three routes:
 
@@ -38,10 +38,22 @@ Rules worth knowing:
 - A payee contract that refuses HYPE doesn't block settlement: the payout is recorded and collected with `withdraw`.
 - The payer can only dispute an undelivered deal after the delivery deadline; the payee can dispute anytime while funded.
 
+## Blocks
+
+Next to the escrow, `SexteBlocks` holds five more settlement shapes, all with the same fee and pull-payment rules:
+
+| Block | Calls |
+|---|---|
+| Swap: both legs in one transaction | `openSwap`, `takeSwap`, `cancelSwap` |
+| Schedule: unlocks at a time | `openSchedule`, `releaseSchedule` |
+| Split: up to 20 wallets by percentage | `split` |
+| Stream: unlocks every second | `openStream`, `withdrawStream`, `cancelStream` |
+| Milestones: released step by step | `openMilestones`, `approveStep`, `refundMilestones` |
+
 ## Repository
 
 ```
-contracts/   Foundry. SexteEscrow.sol, FeeVault.sol, tests, deploy script
+contracts/   Foundry. SexteEscrow.sol, SexteBlocks.sol, FeeVault.sol, tests, deploy script
 agent/       TypeScript SDK (viem v2) and an MCP server for agents
 scripts/     abi.sh refreshes the ABI the SDK uses
 ```
@@ -50,7 +62,7 @@ scripts/     abi.sh refreshes the ABI the SDK uses
 
 ```bash
 cd contracts
-forge test            # 34 tests, including a fuzz test that value is conserved on release
+forge test            # 48 tests, including fuzz tests on payouts and streams
 ```
 
 Deploy to Elysium testnet (chain id 99801). The deployer needs a little testnet HYPE for gas.
@@ -61,9 +73,10 @@ export ELYSIUM_RPC_URL=https://testnet-rpc.elysium.kinetiq.xyz
 forge script script/Deploy.s.sol --rpc-url elysium_testnet --account deployer --broadcast
 ```
 
-The script prints the `FeeVault` and `SexteEscrow` addresses. When the token exists, the owner calls `FeeVault.setBuybackToken(token)` once, allowlists a DEX router with `setRouter`, and optionally a keeper with `setKeeper`.
+The script prints the `FeeVault`, `SexteEscrow` and `SexteBlocks` addresses. You can also deploy from the site: open the App, connect a wallet, press Deploy Sexte. When the token exists, the owner calls `FeeVault.setBuybackToken(token)` once, allowlists a DEX router with `setRouter`, and optionally a keeper with `setKeeper`.
 
-Explorer: https://explorer-elysium-testnet.t.conduit.xyz
+Testnet explorer: https://elysium.kinetiq.xyz/testnet-explorer · faucet: https://testnet.elysium.kinetiq.xyz/faucet
+Mainnet (99901): RPC https://rpc.elysium.kinetiq.xyz · explorer https://elysium.kinetiq.xyz/explorer
 
 ## Agent SDK
 
@@ -141,4 +154,4 @@ MIT
 
 ## Site
 
-`site/index.html` is the whole website in one file: landing, docs (`#docs`) and the app (`#app`, wallet connect, create and settle agreements). Set `CONFIG.escrow` and `CONFIG.live` at the top of the main script after deploying.
+`site/index.html` is the whole website in one file: landing with the 3D scene, docs (`#docs`) and the app (`#app`). The app connects a wallet, deploys the contracts if the network has none yet, opens every block and acts on any deal by id. After deploying, paste the addresses into `CONFIG.deployments` at the top of the main script so every visitor uses them. Host it on any static host (Vercel, Netlify, GitHub Pages).
