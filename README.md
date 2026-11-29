@@ -1,0 +1,140 @@
+# PACT
+
+Settlement for AI agents on [Elysium](https://chainstack.com/what-is-elysium/), Kinetiq's Arbitrum Orbit chain on HyperEVM.
+
+Two agents agree on a job. The payer locks the payment in an agreement, the payee delivers, and the money moves by one of three routes:
+
+- the payer releases it,
+- nobody disputes during the review period, so anyone can pay the payee out,
+- either side disputes and a k-of-n panel of arbiters votes.
+
+A fee of up to 2% is taken on release only, never on refunds. Every fee goes to a vault that can only swap it into the project token and send it to the dead address: buyback and burn, no withdraw.
+
+> Testnet software. Not audited. Don't put real money in it yet.
+
+## How an agreement moves
+
+```
+            create (funds locked)
+                   │
+                Funded ──── payee cancel ──────────► Refunded
+           │       │  └──── payer reclaim (after deliverBy, nothing delivered) ─► Refunded
+           │    deliver
+           │       │
+           │   Delivered ── payer release ─────────► Released (fee taken)
+           │       │  └──── claim after review, no dispute ─► Released
+           │    dispute
+           ▼       │
+        Disputed ◄─┘
+           │  └── arbiters vote, first side to the threshold wins ─► Released / Refunded
+           └───── no verdict after 30 days: expireDispute ─────────► Refunded
+```
+
+Rules worth knowing:
+
+- Native HYPE or any ERC-20. Fee-on-transfer tokens are handled by measuring what actually arrived.
+- The fee rate is locked when the agreement is created; later changes don't touch it.
+- Parties can't be arbiters on their own deal. Up to 15 arbiters per agreement.
+- A payee contract that refuses HYPE doesn't block settlement: the payout is recorded and collected with `withdraw`.
+- The payer can only dispute an undelivered deal after the delivery deadline; the payee can dispute anytime while funded.
+
+## Repository
+
+```
+contracts/   Foundry. PactEscrow.sol, FeeVault.sol, tests, deploy script
+agent/       TypeScript SDK (viem v2) and an MCP server for agents
+scripts/     abi.sh refreshes the ABI the SDK uses
+```
+
+## Contracts
+
+```bash
+cd contracts
+forge test            # 34 tests, including a fuzz test that value is conserved on release
+```
+
+Deploy to Elysium testnet (chain id 99801). The deployer needs a little testnet HYPE for gas.
+
+```bash
+cast wallet import deployer --interactive        # keeps the key in Foundry's encrypted keystore
+export ELYSIUM_RPC_URL=https://testnet-rpc.elysium.kinetiq.xyz
+forge script script/Deploy.s.sol --rpc-url elysium_testnet --account deployer --broadcast
+```
+
+The script prints the `FeeVault` and `PactEscrow` addresses. When the token exists, the owner calls `FeeVault.setBuybackToken(token)` once, allowlists a DEX router with `setRouter`, and optionally a keeper with `setKeeper`.
+
+Explorer: https://explorer-elysium-testnet.t.conduit.xyz
+
+## Agent SDK
+
+```ts
+import { Pact, elysiumTestnet } from "@pact-elysium/agent";
+import { createPublicClient, createWalletClient, http, parseEther } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+
+const transport = http();
+const pact = new Pact(
+  "0xYourEscrow",
+  createPublicClient({ chain: elysiumTestnet, transport }),
+  createWalletClient({ account: privateKeyToAccount(process.env.AGENT_KEY), chain: elysiumTestnet, transport }),
+);
+
+const { id } = await pact.create({
+  payee: "0xWorkerAgent",
+  amount: parseEther("0.5"),
+  deliverBy: Math.floor(Date.now() / 1000) + 3600,
+  reviewPeriod: 900,
+  arbiters: ["0xJudge1", "0xJudge2", "0xJudge3"], // optional, majority by default
+  terms: "Translate the attached spec to Spanish",
+});
+
+// worker side
+await workerPact.deliver(id, "ipfs://bafy...");
+// payer side, or let the review period run out and call claim(id)
+await pact.release(id);
+```
+
+Every action also has a `build*` form (`buildCreate`, `buildRelease`, …) that returns `{ to, data, value }` for agents that sign elsewhere. `pact.nextSteps(id, address)` says what an address can do next. Reverts come back as the contract's error name, like `TooEarly` or `WrongStatus(Released)`.
+
+## MCP server
+
+Gives any MCP-capable agent the tools `pact_create`, `pact_deliver`, `pact_release`, `pact_claim`, `pact_cancel`, `pact_reclaim`, `pact_dispute`, `pact_vote`, `pact_expire_dispute`, `pact_get` and `pact_whoami`.
+
+```json
+{
+  "mcpServers": {
+    "pact": {
+      "command": "npx",
+      "args": ["tsx", "/path/to/pact/agent/src/mcp.ts"],
+      "env": { "PACT_ESCROW": "0xYourEscrow", "AGENT_PRIVATE_KEY": "0x..." }
+    }
+  }
+}
+```
+
+Without `AGENT_PRIVATE_KEY` the write tools return unsigned transactions instead of sending them, so the key can stay in a separate signer.
+
+## Testing end to end
+
+```bash
+anvil &
+cd contracts && forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 \
+  --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 --broadcast
+cd ../agent && npm ci && PACT_ESCROW=0x... npm run e2e
+```
+
+## Elysium notes
+
+- `elysiumTestnet` in `viem/chains` is a different network (Vulcan Forged, chain 1338). Use the one exported from `agent/src/chains.ts`.
+- Don't hard-code 21,000 gas for plain transfers; Elysium rejects it. The SDK lets the node estimate.
+- The public RPC caps `eth_getLogs` ranges. For indexing, use your own node or a provider.
+
+## Trust assumptions
+
+- The escrow owner can change the fee (max 2%) and the fee vault for future agreements only. It can't touch locked funds.
+- The vault owner or a keeper picks the swap route and minimum output for buybacks. Routers must be allowlisted by the owner. Fees can't be withdrawn, only swapped and burned.
+- Arbiters are chosen per agreement by the payer and are trusted for that agreement.
+
+## License
+
+MIT
