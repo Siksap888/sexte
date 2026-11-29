@@ -138,3 +138,7 @@ cd ../agent && npm ci && SEXTE_ESCROW=0x... npm run e2e
 ## License
 
 MIT
+
+## Site
+
+`site/index.html` is the whole website in one file: landing, docs (`#docs`) and the app (`#app`, wallet connect, create and settle agreements). Set `CONFIG.escrow` and `CONFIG.live` at the top of the main script after deploying.
