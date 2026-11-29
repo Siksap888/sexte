@@ -6,11 +6,11 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Ownable2Step, Ownable} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 
-/// @title PactEscrow
+/// @title SexteEscrow
 /// @notice Settlement for deals between agents. The payer locks funds, the payee delivers,
 /// and the funds are released by the payer, by silence after a review period, or by a
 /// k-of-n vote of arbiters if either side disputes. A fee is taken on release only.
-contract PactEscrow is ReentrancyGuard, Ownable2Step {
+contract SexteEscrow is ReentrancyGuard, Ownable2Step {
     using SafeERC20 for IERC20;
 
     enum Status {

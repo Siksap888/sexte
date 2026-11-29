@@ -1,6 +1,6 @@
-# PACT — brief for Claude Code
+# Sexte — brief for Claude Code
 
-Agent-to-agent settlement on Elysium (Kinetiq's Arbitrum Orbit L2 on HyperEVM, gas in HYPE). Inspired by Bull (bull.family) but our own code. "PACT" is a working name and may change.
+Agent-to-agent settlement on Elysium (Kinetiq's Arbitrum Orbit L2 on HyperEVM, gas in HYPE). Inspired by Bull (bull.family) but our own code. The name is Sexte.
 
 Owner: Goy, solo builder in France, casual French, wants action over questions.
 
@@ -17,10 +17,10 @@ Owner: Goy, solo builder in France, casual French, wants action over questions.
 
 ## Layout
 
-- `contracts/src/PactEscrow.sol` agreements: create (lock), deliver, release, claim after silent review, cancel, reclaim, dispute, k-of-n vote, expireDispute (30 days), withdraw for stuck payouts. Fee ≤ 2% on release, locked at creation.
+- `contracts/src/SexteEscrow.sol` agreements: create (lock), deliver, release, claim after silent review, cancel, reclaim, dispute, k-of-n vote, expireDispute (30 days), withdraw for stuck payouts. Fee ≤ 2% on release, locked at creation.
 - `contracts/src/FeeVault.sol` fees in, only exit is buybackAndBurn via an allowlisted router into the project token, sent to 0xdead.
 - `contracts/script/Deploy.s.sol` deploys both.
-- `agent/` viem v2 SDK (`Pact` class, build* for unsigned txs, nextSteps, explainRevert) and MCP server (`src/mcp.ts`).
+- `agent/` viem v2 SDK (`Sexte` class, build* for unsigned txs, nextSteps, explainRevert) and MCP server (`src/mcp.ts`).
 - `scripts/abi.sh` refreshes `agent/src/abi.ts` after contract changes.
 
 ## Commands
@@ -28,7 +28,7 @@ Owner: Goy, solo builder in France, casual French, wants action over questions.
 ```bash
 cd contracts && forge test                     # 34 tests
 cd agent && npm ci && npm run typecheck
-anvil & ; deploy with Deploy.s.sol ; PACT_ESCROW=0x... npm run e2e
+anvil & ; deploy with Deploy.s.sol ; SEXTE_ESCROW=0x... npm run e2e
 ```
 
 ## Status

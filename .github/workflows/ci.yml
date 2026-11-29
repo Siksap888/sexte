@@ -30,5 +30,5 @@ jobs:
           cd contracts
           OUT=$(forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 \
             --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 --broadcast)
-          export PACT_ESCROW=$(echo "$OUT" | grep -E "^\s+PactEscrow\s+0x" | awk '{print $2}')
+          export SEXTE_ESCROW=$(echo "$OUT" | grep -E "^\s+SexteEscrow\s+0x" | awk '{print $2}')
           cd ../agent && npm run e2e

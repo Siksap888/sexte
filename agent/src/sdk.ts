@@ -15,7 +15,7 @@ import {
   toHex,
   zeroAddress,
 } from "viem";
-import { erc20Abi, pactEscrowAbi } from "./abi.js";
+import { erc20Abi, sexteEscrowAbi } from "./abi.js";
 
 export const STATUS = ["None", "Funded", "Delivered", "Disputed", "Released", "Refunded"] as const;
 export type Status = (typeof STATUS)[number];
@@ -69,7 +69,7 @@ export function explainRevert(e: unknown): string {
     const raw = e.walk((x) => typeof (x as { data?: unknown }).data === "string") as { data?: Hex } | null;
     if (raw?.data && raw.data.length >= 10) {
       try {
-        const d = decodeErrorResult({ abi: pactEscrowAbi, data: raw.data });
+        const d = decodeErrorResult({ abi: sexteEscrowAbi, data: raw.data });
         const args = (d.args ?? []).map((a) => (d.errorName === "WrongStatus" ? STATUS[Number(a)] : String(a)));
         return args.length ? `${d.errorName}(${args.join(", ")})` : d.errorName;
       } catch {}
@@ -83,10 +83,10 @@ export const hashText = (text: string): Hex => keccak256(toHex(text));
 const asHash = (v: string | Hex): Hex => (/^0x[0-9a-fA-F]{64}$/.test(v) ? (v as Hex) : hashText(v));
 
 /**
- * Thin client over PactEscrow. Every action has a `build*` form that returns an unsigned
+ * Thin client over SexteEscrow. Every action has a `build*` form that returns an unsigned
  * transaction, for agents that sign somewhere else, and a sending form when a wallet is set.
  */
-export class Pact {
+export class Sexte {
   constructor(
     readonly escrow: Address,
     readonly publicClient: PublicClient<Transport, Chain>,
@@ -100,7 +100,7 @@ export class Pact {
     const threshold = a.threshold ?? (arbiters.length ? Math.floor(arbiters.length / 2) + 1 : 0);
     const token = a.token ?? zeroAddress;
     const data = encodeFunctionData({
-      abi: pactEscrowAbi,
+      abi: sexteEscrowAbi,
       functionName: "create",
       args: [
         {
@@ -167,7 +167,7 @@ export class Pact {
     }
     const hash = await this.send(this.buildCreate(a));
     const receipt = await this.publicClient.getTransactionReceipt({ hash });
-    const [created] = parseEventLogs({ abi: pactEscrowAbi, eventName: "Created", logs: receipt.logs });
+    const [created] = parseEventLogs({ abi: sexteEscrowAbi, eventName: "Created", logs: receipt.logs });
     if (!created) throw new Error(`no Created event in ${hash}`);
     return { id: created.args.id, hash };
   }
@@ -201,8 +201,8 @@ export class Pact {
 
   async get(id: bigint): Promise<Agreement> {
     const [a, arbiters] = await Promise.all([
-      this.publicClient.readContract({ address: this.escrow, abi: pactEscrowAbi, functionName: "get", args: [id] }),
-      this.publicClient.readContract({ address: this.escrow, abi: pactEscrowAbi, functionName: "arbitersOf", args: [id] }),
+      this.publicClient.readContract({ address: this.escrow, abi: sexteEscrowAbi, functionName: "get", args: [id] }),
+      this.publicClient.readContract({ address: this.escrow, abi: sexteEscrowAbi, functionName: "arbitersOf", args: [id] }),
     ]);
     if (a.status === 0) throw new Error(`agreement ${id} does not exist`);
     return {
@@ -255,7 +255,7 @@ export class Pact {
 
   #call(functionName: "deliver" | "release" | "claim" | "cancel" | "reclaim" | "dispute" | "vote" | "expireDispute" | "withdraw", args: readonly unknown[]): TxRequest {
     // viem cannot narrow its overloads on a union of function names
-    const data = encodeFunctionData({ abi: pactEscrowAbi, functionName, args } as any);
+    const data = encodeFunctionData({ abi: sexteEscrowAbi, functionName, args } as any);
     return { to: this.escrow, data, value: 0n };
   }
 

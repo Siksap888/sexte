@@ -2,13 +2,13 @@
 pragma solidity 0.8.26;
 
 import {Test} from "forge-std/Test.sol";
-import {PactEscrow} from "../src/PactEscrow.sol";
+import {SexteEscrow} from "../src/SexteEscrow.sol";
 import {FeeVault} from "../src/FeeVault.sol";
 import {MockERC20} from "./mocks/MockERC20.sol";
 import {Rejector} from "./mocks/Rejector.sol";
 
-contract PactEscrowTest is Test {
-    PactEscrow escrow;
+contract SexteEscrowTest is Test {
+    SexteEscrow escrow;
     FeeVault vault;
     MockERC20 usd;
 
@@ -26,7 +26,7 @@ contract PactEscrowTest is Test {
     function setUp() public {
         vm.warp(1_800_000_000);
         vault = new FeeVault(owner);
-        escrow = new PactEscrow(owner, address(vault), FEE);
+        escrow = new SexteEscrow(owner, address(vault), FEE);
         usd = new MockERC20("USD Mock", "USD");
         vm.deal(payer, 100 ether);
         usd.mint(payer, 1_000e18);
@@ -37,14 +37,14 @@ contract PactEscrowTest is Test {
     function _terms(address token, uint256 amount, uint8 threshold, uint256 nArb)
         internal
         view
-        returns (PactEscrow.Terms memory t)
+        returns (SexteEscrow.Terms memory t)
     {
         address[] memory arbs = new address[](nArb);
         address[3] memory all = [arb1, arb2, arb3];
         for (uint256 i; i < nArb; ++i) {
             arbs[i] = all[i];
         }
-        t = PactEscrow.Terms({
+        t = SexteEscrow.Terms({
             payee: payee,
             token: token,
             amount: amount,
@@ -65,12 +65,12 @@ contract PactEscrowTest is Test {
 
     function test_CreateNativeLocksFunds() public {
         uint256 id = _createNative(1 ether);
-        PactEscrow.Agreement memory a = escrow.get(id);
+        SexteEscrow.Agreement memory a = escrow.get(id);
         assertEq(id, 1);
         assertEq(a.payer, payer);
         assertEq(a.payee, payee);
         assertEq(a.amount, 1 ether);
-        assertEq(uint8(a.status), uint8(PactEscrow.Status.Funded));
+        assertEq(uint8(a.status), uint8(SexteEscrow.Status.Funded));
         assertEq(a.feeBps, FEE);
         assertEq(address(escrow).balance, 1 ether);
         assertEq(escrow.arbitersOf(id).length, 3);
@@ -85,40 +85,40 @@ contract PactEscrowTest is Test {
     }
 
     function test_RevertWhen_ValueMismatch() public {
-        PactEscrow.Terms memory t = _terms(address(0), 1 ether, 0, 0);
+        SexteEscrow.Terms memory t = _terms(address(0), 1 ether, 0, 0);
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.WrongValue.selector);
+        vm.expectRevert(SexteEscrow.WrongValue.selector);
         escrow.create{value: 0.5 ether}(t);
     }
 
     function test_RevertWhen_ValueSentWithToken() public {
-        PactEscrow.Terms memory t = _terms(address(usd), 1e18, 0, 0);
+        SexteEscrow.Terms memory t = _terms(address(usd), 1e18, 0, 0);
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.WrongValue.selector);
+        vm.expectRevert(SexteEscrow.WrongValue.selector);
         escrow.create{value: 1}(t);
     }
 
     function test_RevertWhen_BadTerms() public {
-        PactEscrow.Terms memory t = _terms(address(0), 1 ether, 2, 1); // threshold > arbiters
+        SexteEscrow.Terms memory t = _terms(address(0), 1 ether, 2, 1); // threshold > arbiters
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.InvalidTerms.selector);
+        vm.expectRevert(SexteEscrow.InvalidTerms.selector);
         escrow.create{value: 1 ether}(t);
 
         t = _terms(address(0), 1 ether, 0, 2); // arbiters but no threshold
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.InvalidTerms.selector);
+        vm.expectRevert(SexteEscrow.InvalidTerms.selector);
         escrow.create{value: 1 ether}(t);
 
         t = _terms(address(0), 1 ether, 0, 0);
         t.deliverBy = uint64(block.timestamp);
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.InvalidTerms.selector);
+        vm.expectRevert(SexteEscrow.InvalidTerms.selector);
         escrow.create{value: 1 ether}(t);
 
         t = _terms(address(0), 1 ether, 1, 1);
         t.arbiters[0] = payee; // a party can't judge its own deal
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.InvalidTerms.selector);
+        vm.expectRevert(SexteEscrow.InvalidTerms.selector);
         escrow.create{value: 1 ether}(t);
     }
 
@@ -132,7 +132,7 @@ contract PactEscrowTest is Test {
         escrow.release(id);
         assertEq(payee.balance, 0.99 ether);
         assertEq(address(vault).balance, 0.01 ether);
-        assertEq(uint8(escrow.get(id).status), uint8(PactEscrow.Status.Released));
+        assertEq(uint8(escrow.get(id).status), uint8(SexteEscrow.Status.Released));
     }
 
     function test_ClaimAfterSilentReview() public {
@@ -141,7 +141,7 @@ contract PactEscrowTest is Test {
         escrow.deliver(id, keccak256("done"));
 
         vm.prank(stranger);
-        vm.expectRevert(PactEscrow.TooEarly.selector);
+        vm.expectRevert(SexteEscrow.TooEarly.selector);
         escrow.claim(id);
 
         vm.warp(block.timestamp + REVIEW);
@@ -182,12 +182,12 @@ contract PactEscrowTest is Test {
     function test_ReclaimAfterMissedDeadline() public {
         uint256 id = _createNative(1 ether);
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.TooEarly.selector);
+        vm.expectRevert(SexteEscrow.TooEarly.selector);
         escrow.reclaim(id);
 
         vm.warp(block.timestamp + 1 days + 1);
         vm.prank(payee);
-        vm.expectRevert(PactEscrow.TooLate.selector);
+        vm.expectRevert(SexteEscrow.TooLate.selector);
         escrow.deliver(id, bytes32(0));
 
         uint256 before = payer.balance;
@@ -202,7 +202,7 @@ contract PactEscrowTest is Test {
         escrow.deliver(id, bytes32(0));
         vm.warp(block.timestamp + 2 days);
         vm.prank(payer);
-        vm.expectRevert(abi.encodeWithSelector(PactEscrow.WrongStatus.selector, PactEscrow.Status.Delivered));
+        vm.expectRevert(abi.encodeWithSelector(SexteEscrow.WrongStatus.selector, SexteEscrow.Status.Delivered));
         escrow.reclaim(id);
     }
 
@@ -215,7 +215,7 @@ contract PactEscrowTest is Test {
         vm.prank(payer);
         escrow.dispute(id);
         vm.warp(block.timestamp + REVIEW);
-        vm.expectRevert(abi.encodeWithSelector(PactEscrow.WrongStatus.selector, PactEscrow.Status.Disputed));
+        vm.expectRevert(abi.encodeWithSelector(SexteEscrow.WrongStatus.selector, SexteEscrow.Status.Disputed));
         escrow.claim(id);
     }
 
@@ -230,11 +230,11 @@ contract PactEscrowTest is Test {
         escrow.vote(id, true);
         vm.prank(arb2);
         escrow.vote(id, false);
-        assertEq(uint8(escrow.get(id).status), uint8(PactEscrow.Status.Disputed));
+        assertEq(uint8(escrow.get(id).status), uint8(SexteEscrow.Status.Disputed));
         vm.prank(arb3);
         escrow.vote(id, true);
 
-        assertEq(uint8(escrow.get(id).status), uint8(PactEscrow.Status.Released));
+        assertEq(uint8(escrow.get(id).status), uint8(SexteEscrow.Status.Released));
         assertEq(payee.balance, 0.99 ether);
     }
 
@@ -259,24 +259,24 @@ contract PactEscrowTest is Test {
         vm.prank(arb1);
         escrow.vote(id, true);
         vm.prank(arb1);
-        vm.expectRevert(PactEscrow.AlreadyVoted.selector);
+        vm.expectRevert(SexteEscrow.AlreadyVoted.selector);
         escrow.vote(id, true);
         vm.prank(stranger);
-        vm.expectRevert(PactEscrow.NotAllowed.selector);
+        vm.expectRevert(SexteEscrow.NotAllowed.selector);
         escrow.vote(id, true);
     }
 
     function test_RevertWhen_VoteBeforeDispute() public {
         uint256 id = _createNative(1 ether);
         vm.prank(arb1);
-        vm.expectRevert(abi.encodeWithSelector(PactEscrow.WrongStatus.selector, PactEscrow.Status.Funded));
+        vm.expectRevert(abi.encodeWithSelector(SexteEscrow.WrongStatus.selector, SexteEscrow.Status.Funded));
         escrow.vote(id, true);
     }
 
     function test_PayerCannotDisputeBeforeDeadlineWithoutDelivery() public {
         uint256 id = _createNative(1 ether);
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.TooEarly.selector);
+        vm.expectRevert(SexteEscrow.TooEarly.selector);
         escrow.dispute(id);
     }
 
@@ -286,7 +286,7 @@ contract PactEscrowTest is Test {
         escrow.deliver(id, bytes32(0));
         vm.warp(block.timestamp + REVIEW);
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.TooLate.selector);
+        vm.expectRevert(SexteEscrow.TooLate.selector);
         escrow.dispute(id);
     }
 
@@ -296,7 +296,7 @@ contract PactEscrowTest is Test {
         vm.prank(payee);
         escrow.deliver(id, bytes32(0));
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.NotAllowed.selector);
+        vm.expectRevert(SexteEscrow.NotAllowed.selector);
         escrow.dispute(id);
     }
 
@@ -306,7 +306,7 @@ contract PactEscrowTest is Test {
         escrow.dispute(id);
         vm.prank(arb1);
         escrow.vote(id, true);
-        vm.expectRevert(PactEscrow.TooEarly.selector);
+        vm.expectRevert(SexteEscrow.TooEarly.selector);
         escrow.expireDispute(id);
         vm.warp(block.timestamp + 30 days);
         uint256 before = payer.balance;
@@ -320,13 +320,13 @@ contract PactEscrowTest is Test {
     function test_RevertWhen_WrongCaller() public {
         uint256 id = _createNative(1 ether);
         vm.prank(stranger);
-        vm.expectRevert(PactEscrow.NotAllowed.selector);
+        vm.expectRevert(SexteEscrow.NotAllowed.selector);
         escrow.release(id);
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.NotAllowed.selector);
+        vm.expectRevert(SexteEscrow.NotAllowed.selector);
         escrow.deliver(id, bytes32(0));
         vm.prank(payer);
-        vm.expectRevert(PactEscrow.NotAllowed.selector);
+        vm.expectRevert(SexteEscrow.NotAllowed.selector);
         escrow.cancel(id);
     }
 
@@ -335,10 +335,10 @@ contract PactEscrowTest is Test {
         vm.prank(payer);
         escrow.release(id);
         vm.prank(payer);
-        vm.expectRevert(abi.encodeWithSelector(PactEscrow.WrongStatus.selector, PactEscrow.Status.Released));
+        vm.expectRevert(abi.encodeWithSelector(SexteEscrow.WrongStatus.selector, SexteEscrow.Status.Released));
         escrow.release(id);
         vm.prank(payee);
-        vm.expectRevert(abi.encodeWithSelector(PactEscrow.WrongStatus.selector, PactEscrow.Status.Released));
+        vm.expectRevert(abi.encodeWithSelector(SexteEscrow.WrongStatus.selector, SexteEscrow.Status.Released));
         escrow.cancel(id);
     }
 
@@ -347,7 +347,7 @@ contract PactEscrowTest is Test {
         vm.expectRevert();
         escrow.setFee(50, address(vault));
         vm.prank(owner);
-        vm.expectRevert(PactEscrow.InvalidTerms.selector);
+        vm.expectRevert(SexteEscrow.InvalidTerms.selector);
         escrow.setFee(201, address(vault));
     }
 
@@ -355,7 +355,7 @@ contract PactEscrowTest is Test {
 
     function test_RejectingPayeeGetsOwedThenWithdraws() public {
         Rejector r = new Rejector();
-        PactEscrow.Terms memory t = _terms(address(0), 1 ether, 0, 0);
+        SexteEscrow.Terms memory t = _terms(address(0), 1 ether, 0, 0);
         t.payee = address(r);
         vm.prank(payer);
         uint256 id = escrow.create{value: 1 ether}(t);

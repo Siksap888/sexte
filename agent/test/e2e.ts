@@ -1,11 +1,11 @@
 // End-to-end run against a local anvil node:
 //   anvil &  then  (cd ../contracts && forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 \
 //     --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 --broadcast)
-//   PACT_ESCROW=<address> npm run e2e
+//   SEXTE_ESCROW=<address> npm run e2e
 import assert from "node:assert/strict";
 import { type Address, createPublicClient, createWalletClient, defineChain, http, parseEther, toFunctionSelector } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { Pact } from "../src/sdk.js";
+import { Sexte } from "../src/sdk.js";
 
 const local = defineChain({
   id: 31337,
@@ -20,10 +20,10 @@ const keys = [
   "0x47e179ec197488593b187f80a00eb0da91f1b9d0b13f8733639f19c30a34926a",
 ] as const;
 const [payerAcc, payeeAcc, arb1Acc, arb2Acc] = keys.map((k) => privateKeyToAccount(k));
-const escrow = process.env.PACT_ESCROW as Address;
+const escrow = process.env.SEXTE_ESCROW as Address;
 const transport = http();
 const pub = createPublicClient({ chain: local, transport });
-const as = (acc: typeof payerAcc) => new Pact(escrow, pub, createWalletClient({ account: acc, chain: local, transport }));
+const as = (acc: typeof payerAcc) => new Sexte(escrow, pub, createWalletClient({ account: acc, chain: local, transport }));
 const payer = as(payerAcc), payee = as(payeeAcc), arb1 = as(arb1Acc), arb2 = as(arb2Acc);
 const now = async () => (await pub.getBlock()).timestamp;
 
@@ -73,7 +73,7 @@ const now = async () => (await pub.getBlock()).timestamp;
 
 // 3. unsigned mode: build without a wallet
 {
-  const ro = new Pact(escrow, pub);
+  const ro = new Sexte(escrow, pub);
   const tx = ro.buildRelease(1n);
   assert.equal(tx.to.toLowerCase(), escrow.toLowerCase());
   assert.equal(tx.data.slice(0, 10), toFunctionSelector("release(uint256)"));

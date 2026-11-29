@@ -1,7 +1,7 @@
 {
-  "name": "@pact-elysium/agent",
+  "name": "@sexte/agent",
   "version": "0.1.0",
-  "description": "SDK and MCP server for PACT agent settlement on Elysium",
+  "description": "SDK and MCP server for Sexte agent settlement on Elysium",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
@@ -23,6 +23,6 @@
   "type": "module",
   "types": "dist/index.d.ts",
   "bin": {
-    "pact-mcp": "dist/mcp.js"
+    "sexte-mcp": "dist/mcp.js"
   }
 }

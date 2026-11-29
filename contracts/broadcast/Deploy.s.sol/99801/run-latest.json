@@ -23,7 +23,7 @@
     {
       "hash": "0x903104d2789289387ca20f881b40b9d3827228562edb09441b49c2c94b6fcae5",
       "transactionType": "CREATE",
-      "contractName": "PactEscrow",
+      "contractName": "SexteEscrow",
       "contractAddress": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
       "function": null,
       "arguments": [
@@ -131,7 +131,7 @@
   "pending": [],
   "returns": {
     "escrow": {
-      "internal_type": "contract PactEscrow",
+      "internal_type": "contract SexteEscrow",
       "value": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
     },
     "vault": {

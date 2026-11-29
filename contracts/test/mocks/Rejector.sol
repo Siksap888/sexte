@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {PactEscrow} from "../../src/PactEscrow.sol";
+import {SexteEscrow} from "../../src/SexteEscrow.sol";
 
 /// A payee contract that refuses native transfers until told otherwise.
 contract Rejector {
@@ -11,11 +11,11 @@ contract Rejector {
         accept = a;
     }
 
-    function deliver(PactEscrow escrow, uint256 id) external {
+    function deliver(SexteEscrow escrow, uint256 id) external {
         escrow.deliver(id, keccak256("work"));
     }
 
-    function withdraw(PactEscrow escrow) external {
+    function withdraw(SexteEscrow escrow) external {
         escrow.withdraw(address(0));
     }
 

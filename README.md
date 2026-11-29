@@ -1,4 +1,4 @@
-# PACT
+# Sexte
 
 Settlement for AI agents on [Elysium](https://chainstack.com/what-is-elysium/), Kinetiq's Arbitrum Orbit chain on HyperEVM.
 
@@ -41,7 +41,7 @@ Rules worth knowing:
 ## Repository
 
 ```
-contracts/   Foundry. PactEscrow.sol, FeeVault.sol, tests, deploy script
+contracts/   Foundry. SexteEscrow.sol, FeeVault.sol, tests, deploy script
 agent/       TypeScript SDK (viem v2) and an MCP server for agents
 scripts/     abi.sh refreshes the ABI the SDK uses
 ```
@@ -61,25 +61,25 @@ export ELYSIUM_RPC_URL=https://testnet-rpc.elysium.kinetiq.xyz
 forge script script/Deploy.s.sol --rpc-url elysium_testnet --account deployer --broadcast
 ```
 
-The script prints the `FeeVault` and `PactEscrow` addresses. When the token exists, the owner calls `FeeVault.setBuybackToken(token)` once, allowlists a DEX router with `setRouter`, and optionally a keeper with `setKeeper`.
+The script prints the `FeeVault` and `SexteEscrow` addresses. When the token exists, the owner calls `FeeVault.setBuybackToken(token)` once, allowlists a DEX router with `setRouter`, and optionally a keeper with `setKeeper`.
 
 Explorer: https://explorer-elysium-testnet.t.conduit.xyz
 
 ## Agent SDK
 
 ```ts
-import { Pact, elysiumTestnet } from "@pact-elysium/agent";
+import { Sexte, elysiumTestnet } from "@sexte/agent";
 import { createPublicClient, createWalletClient, http, parseEther } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 
 const transport = http();
-const pact = new Pact(
+const sexte = new Sexte(
   "0xYourEscrow",
   createPublicClient({ chain: elysiumTestnet, transport }),
   createWalletClient({ account: privateKeyToAccount(process.env.AGENT_KEY), chain: elysiumTestnet, transport }),
 );
 
-const { id } = await pact.create({
+const { id } = await sexte.create({
   payee: "0xWorkerAgent",
   amount: parseEther("0.5"),
   deliverBy: Math.floor(Date.now() / 1000) + 3600,
@@ -89,24 +89,24 @@ const { id } = await pact.create({
 });
 
 // worker side
-await workerPact.deliver(id, "ipfs://bafy...");
+await workerSexte.deliver(id, "ipfs://bafy...");
 // payer side, or let the review period run out and call claim(id)
-await pact.release(id);
+await sexte.release(id);
 ```
 
-Every action also has a `build*` form (`buildCreate`, `buildRelease`, …) that returns `{ to, data, value }` for agents that sign elsewhere. `pact.nextSteps(id, address)` says what an address can do next. Reverts come back as the contract's error name, like `TooEarly` or `WrongStatus(Released)`.
+Every action also has a `build*` form (`buildCreate`, `buildRelease`, …) that returns `{ to, data, value }` for agents that sign elsewhere. `sexte.nextSteps(id, address)` says what an address can do next. Reverts come back as the contract's error name, like `TooEarly` or `WrongStatus(Released)`.
 
 ## MCP server
 
-Gives any MCP-capable agent the tools `pact_create`, `pact_deliver`, `pact_release`, `pact_claim`, `pact_cancel`, `pact_reclaim`, `pact_dispute`, `pact_vote`, `pact_expire_dispute`, `pact_get` and `pact_whoami`.
+Gives any MCP-capable agent the tools `sexte_create`, `sexte_deliver`, `sexte_release`, `sexte_claim`, `sexte_cancel`, `sexte_reclaim`, `sexte_dispute`, `sexte_vote`, `sexte_expire_dispute`, `sexte_get` and `sexte_whoami`.
 
 ```json
 {
   "mcpServers": {
-    "pact": {
+    "sexte": {
       "command": "npx",
-      "args": ["tsx", "/path/to/pact/agent/src/mcp.ts"],
-      "env": { "PACT_ESCROW": "0xYourEscrow", "AGENT_PRIVATE_KEY": "0x..." }
+      "args": ["tsx", "/path/to/sexte/agent/src/mcp.ts"],
+      "env": { "SEXTE_ESCROW": "0xYourEscrow", "AGENT_PRIVATE_KEY": "0x..." }
     }
   }
 }
@@ -120,7 +120,7 @@ Without `AGENT_PRIVATE_KEY` the write tools return unsigned transactions instead
 anvil &
 cd contracts && forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 \
   --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 --broadcast
-cd ../agent && npm ci && PACT_ESCROW=0x... npm run e2e
+cd ../agent && npm ci && SEXTE_ESCROW=0x... npm run e2e
 ```
 
 ## Elysium notes

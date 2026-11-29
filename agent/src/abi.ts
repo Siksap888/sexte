@@ -1,5 +1,5 @@
 // Generated from contracts/out by scripts/abi.sh. Do not edit by hand.
-export const pactEscrowAbi = [
+export const sexteEscrowAbi = [
   {
     "type": "constructor",
     "inputs": [
@@ -119,7 +119,7 @@ export const pactEscrowAbi = [
       {
         "name": "t",
         "type": "tuple",
-        "internalType": "struct PactEscrow.Terms",
+        "internalType": "struct SexteEscrow.Terms",
         "components": [
           {
             "name": "payee",
@@ -257,7 +257,7 @@ export const pactEscrowAbi = [
       {
         "name": "",
         "type": "tuple",
-        "internalType": "struct PactEscrow.Agreement",
+        "internalType": "struct SexteEscrow.Agreement",
         "components": [
           {
             "name": "payer",
@@ -322,7 +322,7 @@ export const pactEscrowAbi = [
           {
             "name": "status",
             "type": "uint8",
-            "internalType": "enum PactEscrow.Status"
+            "internalType": "enum SexteEscrow.Status"
           },
           {
             "name": "termsHash",
@@ -888,7 +888,7 @@ export const pactEscrowAbi = [
       {
         "name": "status",
         "type": "uint8",
-        "internalType": "enum PactEscrow.Status"
+        "internalType": "enum SexteEscrow.Status"
       }
     ]
   },

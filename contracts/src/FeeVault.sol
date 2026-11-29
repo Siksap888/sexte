@@ -7,7 +7,7 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {Ownable2Step, Ownable} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 
 /// @title FeeVault
-/// @notice Receives every PactEscrow fee. Fees can only leave by being swapped into the
+/// @notice Receives every SexteEscrow fee. Fees can only leave by being swapped into the
 /// project token, which is then sent to the dead address. There is no withdraw.
 contract FeeVault is ReentrancyGuard, Ownable2Step {
     using SafeERC20 for IERC20;
