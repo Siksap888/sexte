@@ -4,465 +4,595 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Sexte · Settlement for AI agents on Elysium</title>
-<meta name="description" content="Sexte is the settlement layer for AI agents on Elysium. Escrow, swaps, streams, schedules, splits and milestones as onchain blocks. Every fee is bought back and burned." />
+<meta name="description" content="Sexte settles deals between AI agents on Elysium. Lock the payment, deliver the work, settle by agreement, by silence or by arbiter vote. Every fee is bought back and burned." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Onest:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7-12-7V9z' fill='%230a1419' stroke='%239fdcf0' stroke-width='1.6'/%3E%3Cpath d='M16 10l5.2 3v6L16 22l-5.2-3v-6z' fill='%239fdcf0'/%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Onest:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7-12-7V9z' fill='%23141513'/%3E%3Cpath d='M16 9l6 3.5v7L16 23l-6-3.5v-7z' fill='%239fdcf0'/%3E%3C/svg%3E" />
 <style>
 :root{
-  --night:#060b10; --deep:#0a1820; --teal:#0f2e38; --teal-2:#16414d;
-  --cream:#f3e9d6; --cream-2:#cfc6b4; --mute:#8fa3a8;
-  --sky:#9fdcf0; --sky-2:#6fc2df; --sky-d:#2f8fb3;
-  --line:rgba(243,233,214,.14); --line-2:rgba(243,233,214,.24);
-  --glass:rgba(15,40,50,.42);
-  --ok:#8fe0b0; --bad:#ff9b8a;
+  --ink:#141513; --ink-2:#45473f; --paper:#ecebe2; --paper-2:#dedcd0; --white:#f7f6f0;
+  --acc:#9fdcf0; --acc-d:#1d7ea6; --acc-l:#cdeaf4; --acc-xl:#e8f5f9; --night:#060b10; --cream:#f3e9d6;
   --serif:"Instrument Serif",Georgia,serif;
-  --sans:"Onest",system-ui,sans-serif;
+  --ok:#2f8a4a; --bad:#c2412d; --bar:#171816; --line:#141513;
   --mono:"IBM Plex Mono",ui-monospace,monospace;
-  --pad:clamp(18px,3.4vw,44px);
+  --pad:clamp(16px,3vw,36px);
   --ease:cubic-bezier(.2,.7,.1,1);
 }
 *{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--night);color:var(--cream);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 "Onest",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
 img,svg,canvas{display:block}
-::selection{background:var(--sky);color:var(--night)}
+::selection{background:var(--ink);color:var(--acc)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 code,pre{font-family:var(--mono)}
-
-#gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
-.veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 80% at 50% 120%,transparent 40%,rgba(6,11,16,.5));}
-.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-main,footer,.nav{position:relative;z-index:3}
+.grain{position:relative;isolation:isolate}
+.grain::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:multiply;opacity:.45;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* ---------- loader ---------- */
-#boot{position:fixed;inset:0;z-index:300;background:var(--night);display:grid;place-items:center;transition:opacity .9s var(--ease),visibility .9s}
+#boot{position:fixed;inset:0;z-index:300;background:var(--ink);color:var(--acc);display:grid;place-items:center;font:500 13px var(--mono);transition:opacity .7s,visibility .7s}
 #boot.done{opacity:0;visibility:hidden}
-#boot .in{text-align:center}
-#boot .word{font:italic 400 64px/1 var(--serif);color:var(--cream);letter-spacing:-.01em}
-#boot .bar{width:180px;height:1px;background:var(--line);margin:22px auto 0;overflow:hidden}
-#boot .bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
-#boot .pct{font:500 11px var(--mono);letter-spacing:.2em;color:var(--mute);margin-top:12px}
+#boot .box{width:min(320px,78vw)}
+#boot .row{display:flex;justify-content:space-between;margin-bottom:10px;letter-spacing:.05em}
+#boot .track{height:2px;background:#2b2a33}
+#boot .fill{height:100%;width:0;background:var(--acc);transition:width .25s}
+#boot svg{width:42px;height:42px;margin:0 auto 22px}
 
 /* ---------- nav ---------- */
-.nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px var(--pad);transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
-.nav.scrolled{background:rgba(6,11,16,.62);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border-color:var(--line)}
-.brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;font:400 30px/1 var(--serif);letter-spacing:-.01em}
-.brand svg{width:30px;height:30px}
-.links{display:flex;gap:2px}
-.links a{padding:9px 14px;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--cream-2);border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
-.links a:hover,.links a.on{color:var(--cream);border-color:var(--sky)}
-.nav-r{display:flex;gap:8px;align-items:center}
-.ic{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line-2);border-radius:10px;color:var(--cream-2);transition:color .2s,border-color .2s,background .2s}
-.ic:hover{color:var(--cream);border-color:var(--sky)}
-.ic svg{width:16px;height:16px}
-.burger{display:none;background:none}
-@media (max-width:980px){
-  .links{position:fixed;top:68px;left:12px;right:12px;flex-direction:column;background:rgba(8,18,24,.96);border:1px solid var(--line-2);border-radius:14px;padding:10px;display:none;backdrop-filter:blur(16px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:space-between;align-items:center;padding:14px var(--pad);transition:background .3s,backdrop-filter .3s,padding .3s}
+.nav.scrolled{background:rgba(236,235,226,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-top:10px;padding-bottom:10px;border-bottom:1px solid rgba(20,21,19,.12)}
+.brand{display:inline-flex;align-items:center;gap:9px;font:400 28px/1 var(--serif);letter-spacing:-.01em;text-decoration:none}
+.brand svg{width:26px;height:26px}
+.links{display:flex;gap:4px}
+.links a{padding:8px 12px;font:500 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1.5px solid transparent;transition:border-color .2s,background .2s}
+.links a:hover{border-color:var(--ink)}
+.links a.on{background:var(--ink);color:var(--paper)}
+.nav-r{display:flex;gap:6px;align-items:center}
+.icon-btn{display:grid;place-items:center;width:36px;height:36px;border:1.5px solid var(--ink);background:transparent;transition:background .2s,color .2s}
+.icon-btn:hover{background:var(--ink);color:var(--paper)}
+.icon-btn svg{width:16px;height:16px}
+.burger{display:none}
+@media (max-width:900px){
+  .links{position:fixed;inset:62px 12px auto 12px;flex-direction:column;background:var(--paper);border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:8px;display:none}
   .links.open{display:flex}
   .burger{display:grid}
   .nav-r .hide-m{display:none}
 }
 
 /* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 22px;border-radius:12px;font:500 12.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;white-space:nowrap;border:1px solid var(--line-2);background:rgba(243,233,214,.04);color:var(--cream);transition:transform .2s var(--ease),border-color .2s,background .2s,box-shadow .3s}
-.btn:hover{border-color:var(--sky);background:rgba(159,220,240,.08)}
-.btn:active{transform:scale(.98)}
-.btn.sky{border:0;color:#08161c;background:radial-gradient(130% 160% at 88% 0%,#dff4fb,var(--sky) 38%,var(--sky-d));box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 10px 40px -10px rgba(111,194,223,.55)}
-.btn.sky:hover{box-shadow:0 0 0 1px rgba(255,255,255,.4) inset,0 14px 50px -8px rgba(111,194,223,.75)}
-.btn.cream{border:0;color:#14110c;background:var(--cream)}
-.btn.cream:hover{background:#fff7e8}
-.btn.sm{padding:9px 14px;font-size:11px;border-radius:10px}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1.5px solid var(--ink);background:var(--paper);padding:12px 18px;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,transform .1s,box-shadow .15s;box-shadow:3px 3px 0 var(--ink)}
+.btn:hover{background:var(--acc-l)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.dark{background:var(--ink);color:var(--paper)}
+.btn.dark:hover{background:var(--acc-d)}
+.btn.acc{background:var(--acc)}
+.btn.acc:hover{background:var(--acc-l)}
+.btn.sm{padding:8px 12px;font-size:11px;box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 
-/* ---------- shared ---------- */
-.wrap{max-width:1280px;margin:0 auto}
-.sec{position:relative;padding:clamp(100px,16vh,180px) var(--pad)}
-.label{display:inline-flex;align-items:center;gap:10px;font:500 11.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
-.label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sky);box-shadow:0 0 12px var(--sky)}
-.pillx{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border:1px solid var(--line-2);border-radius:99px;background:rgba(10,24,32,.55);backdrop-filter:blur(8px);font:500 14px var(--sans)}
-.pillx b{font:600 11px var(--mono);letter-spacing:.12em;background:var(--sky);color:#08161c;padding:4px 10px;border-radius:99px}
-.d1{font:400 clamp(58px,9.6vw,156px)/.92 var(--serif);letter-spacing:-.025em}
-.d2{font:400 clamp(46px,6.6vw,104px)/.95 var(--serif);letter-spacing:-.02em}
-.d3{font:400 clamp(30px,3vw,44px)/1.05 var(--serif);letter-spacing:-.01em}
-.d1 em,.d2 em,.d3 em{font-style:italic;color:var(--sky)}
-.lead{font-size:clamp(17px,1.45vw,21px);line-height:1.5;color:var(--cream-2);max-width:620px}
-.panel{background:linear-gradient(180deg,rgba(18,44,54,.55),rgba(8,20,26,.55));border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.reveal{opacity:0;transform:translateY(30px);filter:blur(6px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease),filter 1.1s var(--ease)}
-.reveal.in{opacity:1;transform:none;filter:none}
-.split-words .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
-.split-words .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--ease)}
-.split-words.in .w>span{transform:none}
+/* ---------- windows ---------- */
+.win{background:var(--white);border:1.5px solid var(--line);box-shadow:5px 5px 0 var(--line)}
+.win-t{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bar);color:var(--paper);padding:5px 10px;font:500 12px var(--mono);letter-spacing:.02em}
+.win-t .dots{display:flex;gap:5px}
+.win-t .dots i{width:8px;height:8px;border:1px solid var(--paper);display:block}
+.win-b{padding:14px 16px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--acc);color:var(--ink);padding:1px 8px;font:600 11px var(--mono);letter-spacing:.06em}
+.pill.dark{background:var(--ink);color:var(--acc)}
+.pill.soon::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.lbl{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
 
 /* ---------- hero ---------- */
-.hero{min-height:100svh;display:grid;place-items:center;text-align:center;padding:130px var(--pad) 120px}
-.hero > div{width:100%;min-width:0}
-.hero .d1{margin-top:28px}
-.hero .lead{margin:26px auto 0}
-.hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:38px}
-.prompt{margin:44px auto 0;max-width:620px;text-align:left;padding:6px}
-.prompt .tabs{display:flex;gap:4px;padding:6px}
-.prompt .tabs button{background:none;border:0;border-radius:8px;padding:6px 12px;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.prompt .tabs button.on{background:rgba(159,220,240,.12);color:var(--sky)}
-.prompt .box{display:flex;gap:10px;align-items:center;padding:12px 12px 12px 16px;border-top:1px solid var(--line)}
-.prompt code{flex:1;min-width:0;font-size:13px;color:var(--cream);white-space:nowrap;overflow:auto;scrollbar-width:none}
-.checks{display:flex;gap:10px 24px;justify-content:center;flex-wrap:wrap;margin-top:34px;color:var(--cream-2);font-size:15px}
-.checks span::before{content:"✓";color:var(--sky);margin-right:8px}
-.cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font:500 10.5px var(--mono);letter-spacing:.3em;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:10px}
-.cue i{width:1px;height:38px;background:linear-gradient(var(--sky),transparent);animation:cue 2.2s var(--ease) infinite;transform-origin:top}
-@keyframes cue{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.hero{position:relative;min-height:100svh;display:grid;align-items:center;padding:120px var(--pad) 80px;overflow:hidden;background:var(--night);color:var(--cream)}
+.hero .kicker,.hero .scroll-cue{color:#b8c6c9}
+body .hero .lead{color:#c9d4d6}
+.hero .kicker i{border-color:#b8c6c9}
+.hero .scroll-cue i{background:var(--acc)}
+.hero .btn{background:rgba(243,233,214,.06);color:var(--cream);border-color:rgba(243,233,214,.5);box-shadow:3px 3px 0 rgba(159,220,240,.55)}
+.hero .btn:hover{background:rgba(159,220,240,.14)}
+.hero .btn.dark{background:var(--acc);color:var(--night);border-color:var(--acc);box-shadow:3px 3px 0 var(--cream)}
+.hero .btn.dark:hover{background:#c9eef9}
+.hero .pill{background:rgba(159,220,240,.16);color:var(--acc);border:1px solid rgba(159,220,240,.4)}
+.hero .pill.dark{background:var(--acc);color:var(--night)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--paper));z-index:1;pointer-events:none}
+.nav.on-dark:not(.scrolled){color:var(--cream)}
+.nav.on-dark:not(.scrolled) .icon-btn{border-color:rgba(243,233,214,.5)}
+.nav.on-dark:not(.scrolled) .links a:hover{border-color:var(--cream)}
+#stage{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero-in{position:relative;z-index:2;max-width:1320px;width:100%;margin:0 auto;pointer-events:none}
+.hero-in > *{pointer-events:auto}
+.kicker{display:inline-flex;align-items:center;gap:12px;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-bottom:26px}
+.kicker i{width:60px;border-top:1.5px dotted var(--ink-2)}
+.hero h1{font:400 clamp(60px,9.6vw,156px)/.9 var(--serif);letter-spacing:-.025em;max-width:9.5em}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.07em}
+.hero h1 .ln span{display:inline-block;transform:translateY(110%);transition:transform 1.2s var(--ease)}
+.ready .hero h1 .ln span{transform:none}
+.ready .hero h1 .ln:nth-child(2) span{transition-delay:.08s}
+.ready .hero h1 .ln:nth-child(3) span{transition-delay:.16s}
+.hero h1 em{font-style:italic;color:var(--acc)}
+.hero .lead{max-width:520px;font-size:clamp(17px,1.5vw,21px);line-height:1.45;color:var(--ink-2);margin-top:28px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.fade{opacity:0;transform:translateY(12px);transition:opacity 1s var(--ease) .5s,transform 1s var(--ease) .5s}
+.ready .fade{opacity:1;transform:none}
+.hero-meta{position:absolute;z-index:2;right:var(--pad);bottom:28px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.scroll-cue{position:absolute;z-index:2;left:var(--pad);bottom:28px;font:500 11px var(--mono);letter-spacing:.14em;color:var(--ink-2);display:flex;align-items:center;gap:10px}
+.scroll-cue i{width:1.5px;height:34px;background:var(--ink);transform-origin:top;animation:cue 2s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:760px){.hero-meta{display:none}.hero{align-items:start;padding-top:110px;min-height:max(100svh,760px)}}
 
-/* marquee */
-.marquee{position:relative;z-index:3;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(6,11,16,.5);backdrop-filter:blur(10px);overflow:hidden;white-space:nowrap}
-.marquee .track{display:inline-flex;align-items:center;gap:56px;padding:22px 0;animation:mq 42s linear infinite}
-.marquee span{font:italic 400 34px/1 var(--serif);color:var(--cream)}
-.marquee i{width:8px;height:8px;transform:rotate(45deg);background:var(--sky);display:block}
-@keyframes mq{to{transform:translateX(-50%)}}
+/* ---------- ticker ---------- */
+.ticker{border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);background:var(--ink);color:var(--paper);overflow:hidden;white-space:nowrap}
+.ticker .track{display:inline-flex;gap:48px;padding:13px 0;animation:tick 38s linear infinite;font:500 13px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.ticker b{color:var(--acc);font-weight:600}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ---------- sections ---------- */
+.sec{position:relative;padding:clamp(90px,13vh,150px) var(--pad)}
+.wrap{max-width:1320px;margin:0 auto}
+.brk{position:relative;padding-top:26px}
+.brk::before,.brk::after{content:"";position:absolute;top:0;width:12px;height:12px;border:1.5px solid var(--ink)}
+.brk::before{left:0;border-right:0;border-bottom:0}
+.brk::after{right:0;border-left:0;border-bottom:0}
+.eyebrow{display:flex;justify-content:space-between;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-bottom:26px}
+.h2{font:400 clamp(48px,7.2vw,116px)/.92 var(--serif);letter-spacing:-.02em}
+.h2 em{font-style:italic;color:var(--acc-d)}
+.dark-sec .h2 em{color:var(--acc)}
+.h3{font:400 clamp(26px,2.4vw,36px)/1.05 var(--serif)}
+.sub{max-width:600px;font-size:clamp(17px,1.4vw,20px);line-height:1.5;color:var(--ink-2);margin-top:22px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px);align-items:end}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
 
 /* steps */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:70px;perspective:1200px}
-@media (max-width:900px){.steps{grid-template-columns:1fr}}
-.step{padding:30px 28px 32px;position:relative;overflow:hidden;transform-style:preserve-3d;transition:transform .6s var(--ease),border-color .3s}
-.step:hover{border-color:var(--line-2)}
-.step .num{font:italic 400 72px/1 var(--serif);color:var(--sky);opacity:.9}
-.step h4{font:400 34px/1.05 var(--serif);margin:22px 0 12px}
-.step p{color:var(--cream-2);font-size:15.5px}
-.step .chipline{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
-.chip{font:500 11px var(--mono);letter-spacing:.06em;padding:4px 9px;border:1px solid var(--line-2);border-radius:99px;color:var(--cream-2)}
-.cube{position:absolute;right:24px;top:26px;width:54px;height:54px;transform-style:preserve-3d;animation:spin 14s linear infinite}
-.cube div{position:absolute;inset:0;border:1px solid rgba(159,220,240,.55);background:rgba(159,220,240,.06)}
-.cube div:nth-child(1){transform:translateZ(27px)}.cube div:nth-child(2){transform:rotateY(180deg) translateZ(27px)}
-.cube div:nth-child(3){transform:rotateY(90deg) translateZ(27px)}.cube div:nth-child(4){transform:rotateY(-90deg) translateZ(27px)}
-.cube div:nth-child(5){transform:rotateX(90deg) translateZ(27px)}.cube div:nth-child(6){transform:rotateX(-90deg) translateZ(27px)}
-@keyframes spin{to{transform:rotateX(360deg) rotateY(720deg)}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:60px;border-top:1.5px solid var(--ink)}
+.step{padding:24px 22px 0 0;border-right:1px solid rgba(20,21,19,.15);margin-right:22px}
+.step:last-child{border-right:0;margin-right:0}
+.step .n{font:500 12px var(--mono);color:var(--acc-d);letter-spacing:.1em}
+.step h4{font:400 32px/1.05 var(--serif);margin:18px 0 10px}
+.step p{color:var(--ink-2);font-size:15.5px}
+.step code{background:var(--acc-xl);padding:0 4px;font-size:13px}
+@media (max-width:900px){.steps{grid-template-columns:1fr 1fr;gap:20px}.step{border-right:0;margin-right:0}}
+@media (max-width:560px){.steps{grid-template-columns:1fr}}
 
-/* blocks */
-.blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:70px;perspective:1400px}
-@media (max-width:1000px){.blocks{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:620px){.blocks{grid-template-columns:1fr}}
-.block{position:relative;padding:26px 24px 22px;min-height:250px;display:flex;flex-direction:column;transform-style:preserve-3d;transition:transform .25s ease-out,border-color .3s;will-change:transform}
-.block:hover{border-color:rgba(159,220,240,.45)}
-.block .glow{position:absolute;inset:0;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(159,220,240,.16),transparent 45%)}
-.block:hover .glow{opacity:1}
-.block .k{display:flex;justify-content:space-between;align-items:center;font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
-.block .k b{color:var(--sky);font-weight:500}
-.block h4{font:400 36px/1 var(--serif);margin:26px 0 10px;transform:translateZ(30px)}
-.block p{color:var(--cream-2);font-size:15px;transform:translateZ(18px)}
-.block .fn{margin-top:auto;padding-top:20px;font:500 12px var(--mono);color:var(--sky);transform:translateZ(14px)}
-.block .glyph{position:absolute;right:20px;top:58px;width:58px;height:58px;opacity:.85;transform:translateZ(40px)}
+/* simulator */
+.sim{margin-top:70px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:22px}
+@media (max-width:980px){.sim{grid-template-columns:1fr}}
+.sim-board{position:relative;padding:22px;background:var(--white)}
+.sim-svg{width:100%;height:auto}
+.sim-svg .node rect{fill:var(--paper);stroke:var(--ink);stroke-width:1.5;transition:fill .35s}
+.sim-svg .node text{font:600 13px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+.sim-svg .node.on rect{fill:var(--acc)}
+.sim-svg .node.end-ok.on rect{fill:#bfe8c9}
+.sim-svg .node.end-bad.on rect{fill:#f6c4ba}
+.sim-svg .edge{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 4;opacity:.45;transition:opacity .3s,stroke-width .3s}
+.sim-svg .edge.on{opacity:1;stroke-dasharray:none;stroke-width:2}
+.sim-svg .elabel{font:500 10.5px var(--mono);fill:var(--ink-2)}
+.sim-svg .token{fill:var(--acc-d);transition:transform .9s var(--ease)}
+.sim-side .win-b{display:flex;flex-direction:column;gap:12px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.role{border:1.5px solid var(--ink);padding:8px;font:500 12px var(--mono);text-align:center;background:var(--paper)}
+.role b{display:block;font:500 15px "Onest",sans-serif;margin-top:2px}
+.role.hl{background:var(--acc-l)}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.log{height:150px;overflow:auto;background:var(--ink);color:#d9d4e6;font:12px/1.65 var(--mono);padding:10px 12px}
+.log .t{color:#7f7a8d}
+.log .ok{color:#9be3ad}.log .bad{color:#ff9d8a}.log .a{color:var(--acc)}
+.clock{display:flex;justify-content:space-between;align-items:center;font:500 12px var(--mono)}
 
-/* networks */
-.nets{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:60px}
-@media (max-width:800px){.nets{grid-template-columns:1fr}}
-.net{padding:28px}
-.net .top{display:flex;justify-content:space-between;align-items:center}
-.net h4{font:400 40px/1 var(--serif)}
-.live{display:inline-flex;align-items:center;gap:8px;font:600 11px var(--mono);letter-spacing:.14em;color:var(--ok)}
-.live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;animation:blink 1.6s ease-in-out infinite}
-.live.soon{color:#f0d48a}
-@keyframes blink{50%{opacity:.25}}
-.kv{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px}
-.kv td{padding:10px 0;border-top:1px solid var(--line);vertical-align:top}
-.kv td:first-child{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);width:36%;padding-top:13px}
-.kv code{font-size:12.5px;word-break:break-all;color:var(--cream)}
-.kv a{color:var(--sky);text-decoration:none}
-.cp{background:none;border:0;color:var(--sky);font:600 10px var(--mono);letter-spacing:.12em;margin-left:6px}
+/* agents */
+.dark-sec{background:var(--ink);color:var(--paper)}
+.dark-sec .sub,.dark-sec .eyebrow{color:#aaa6b5}
+.dark-sec .brk::before,.dark-sec .brk::after{border-color:var(--paper)}
+.dark-sec .win{background:#1c1b22;border-color:#3a3845;box-shadow:5px 5px 0 var(--acc-d)}
+.dark-sec .win-t{background:#2a2832}
+.agents{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,4vw,60px);margin-top:60px;align-items:start}
+@media (max-width:980px){.agents{grid-template-columns:1fr}}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool{border:1px solid #3a3845;padding:12px;transition:border-color .2s,background .2s}
+.tool:hover{border-color:var(--acc);background:#211f29}
+.tool code{color:var(--acc);font-size:13px;font-weight:600}
+.tool p{font-size:13.5px;color:#b9b5c6;margin-top:4px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #3a3845}
+.tabs button{background:none;border:0;padding:8px 12px;font:500 12px var(--mono);color:#9a96a8;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--paper);border-color:var(--acc)}
+pre.code{margin:0;padding:16px;overflow:auto;font-size:12.5px;line-height:1.65;color:#ddd8ea;max-height:420px}
+pre.code .k{color:var(--acc)}.pre-c,pre.code .c{color:#6f6b7e}pre.code .s{color:#9be3ad}
+.copy{float:right;background:none;border:1px solid #3a3845;color:#b9b5c6;padding:3px 8px;font:500 11px var(--mono);margin:8px}
+.copy:hover{border-color:var(--acc);color:var(--paper)}
 
 /* burn */
-.burn{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(30px,5vw,80px);align-items:center}
+.burn{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,60px);align-items:center;margin-top:60px}
 @media (max-width:900px){.burn{grid-template-columns:1fr}}
-.flow{display:flex;flex-direction:column;gap:10px;margin-top:34px}
-.flow div{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:rgba(8,20,26,.45)}
-.flow b{font:400 30px/1 var(--serif)}
-.flow span{color:var(--cream-2);font-size:14.5px}
-.burnviz{aspect-ratio:1;max-width:520px;width:100%;justify-self:center;position:relative}
+#burnCanvas{width:100%;height:auto;aspect-ratio:1.25;background:var(--white);border:1.5px solid var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid var(--ink)}
+.facts div{padding:20px 16px 20px 0;border-bottom:1px solid rgba(20,21,19,.15)}
+.facts b{display:block;font:400 clamp(40px,4.4vw,64px)/1 var(--serif)}
+.facts span{font-size:14px;color:var(--ink-2)}
 
-/* code */
-.agent{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(24px,4vw,60px);align-items:start;margin-top:60px}
-@media (max-width:980px){.agent{grid-template-columns:1fr}}
-.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tool{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(8,20,26,.4);transition:border-color .2s,transform .2s}
-.tool:hover{border-color:rgba(159,220,240,.4);transform:translateY(-2px)}
-.tool code{color:var(--sky);font-size:12.5px;font-weight:500}
-.tool p{font-size:13.5px;color:var(--cream-2);margin-top:4px}
-.ide .bar{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.ide .bar i{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
-.ide .bar .t{display:flex;gap:4px;margin-left:12px}
-.ide .bar button{background:none;border:0;border-radius:8px;padding:5px 10px;font:500 11px var(--mono);letter-spacing:.06em;color:var(--mute)}
-.ide .bar button.on{background:rgba(159,220,240,.12);color:var(--sky)}
-.ide pre{margin:0;padding:18px 20px;font-size:12.8px;line-height:1.7;overflow:auto;max-height:430px;color:#d9e6e8}
-.ide .k{color:var(--sky)}.ide .s{color:#e8cf9a}.ide .c{color:#5f7a80}
+/* network */
+.net{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:60px}
+@media (max-width:900px){.net{grid-template-columns:1fr}}
+.kv{width:100%;border-collapse:collapse;font-size:14.5px}
+.kv td{padding:10px 0;border-bottom:1px solid rgba(20,21,19,.13);vertical-align:top}
+.kv td:first-child{color:var(--ink-2);width:38%;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding-top:13px}
+.kv code{font-size:13px;word-break:break-all}
+.cp{border:0;background:none;padding:0 0 0 6px;color:var(--acc-d);font:600 11px var(--mono)}
 
 /* faq */
-.faq{margin-top:50px;border-top:1px solid var(--line)}
-.faq details{border-bottom:1px solid var(--line)}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:26px 0;font:400 clamp(24px,2.2vw,32px)/1.15 var(--serif)}
+.faq{margin-top:50px;border-top:1.5px solid var(--ink)}
+.faq details{border-bottom:1px solid rgba(20,21,19,.18)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font:400 clamp(22px,2vw,30px)/1.15 var(--serif)}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary i{font:300 26px var(--sans);color:var(--sky);transition:transform .4s var(--ease)}
+.faq summary i{font-style:normal;font:500 20px var(--mono);transition:transform .3s}
 .faq details[open] summary i{transform:rotate(45deg)}
-.faq p{padding:0 0 26px;max-width:760px;color:var(--cream-2)}
-.faq code{color:var(--sky);font-size:.9em}
+.faq details p{padding:0 0 24px;max-width:760px;color:var(--ink-2);font-size:16.5px}
 
-/* cta */
-.cta{text-align:center}
-.cta .d1{max-width:12ch;margin:0 auto}
-
-footer{border-top:1px solid var(--line);padding:56px var(--pad) 36px;background:rgba(6,11,16,.72);backdrop-filter:blur(10px)}
-.foot{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:30px}
-.foot h5{font:500 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-bottom:14px}
-.foot a{display:block;text-decoration:none;color:var(--cream-2);padding:4px 0}
-.foot a:hover{color:var(--sky)}
-.foot-b{max-width:1280px;margin:46px auto 0;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font:500 11px var(--mono);letter-spacing:.08em;color:var(--mute)}
+/* cta + footer */
+.cta{position:relative;overflow:hidden;background:var(--acc);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.cta .h2{max-width:10em}
+.cta .h2 em{color:var(--ink)}
+.big-word{position:absolute;right:-2vw;bottom:-6vw;font:italic 400 34vw/.8 var(--serif);letter-spacing:-.04em;line-height:.8;color:rgba(20,21,19,.07);pointer-events:none;user-select:none}
+footer{padding:50px var(--pad) 40px}
+.foot{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:30px}
+.foot h5{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-bottom:12px}
+.foot a{display:block;text-decoration:none;padding:3px 0}
+.foot a:hover{color:var(--acc-d)}
+.foot-b{max-width:1320px;margin:40px auto 0;padding-top:18px;border-top:1px solid rgba(20,21,19,.18);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font:500 11.5px var(--mono);color:var(--ink-2)}
 @media (max-width:760px){.foot{grid-template-columns:1fr 1fr}}
 
-/* ---------- pages ---------- */
+/* 3D */
+[data-tilt]{transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform}
+.steps{perspective:1200px}
+.step{position:relative}
+.cube{position:absolute;right:18px;top:20px;width:40px;height:40px;transform-style:preserve-3d;animation:spin 14s linear infinite}
+.cube i{position:absolute;inset:0;border:1.5px solid var(--ink);background:rgba(159,220,240,.25)}
+.cube i:nth-child(1){transform:translateZ(20px)}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(20px)}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(20px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(20px)}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(20px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(20px)}
+@keyframes spin{to{transform:rotateX(360deg) rotateY(720deg)}}
+/* blocks */
+.blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:60px;perspective:1400px}
+@media (max-width:1000px){.blocks{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.blocks{grid-template-columns:1fr}}
+.block .win-b{min-height:190px;display:flex;flex-direction:column}
+.block h4{font:400 34px/1 var(--serif);margin:6px 0 10px;transform:translateZ(26px)}
+.block p{color:var(--ink-2);font-size:15px;transform:translateZ(14px)}
+.block .fn{margin-top:auto;padding-top:16px;font:500 12px var(--mono);color:var(--acc-d)}
+.block .win-b{position:relative}
+.block svg.glyph{position:absolute;right:14px;top:14px;width:46px;height:46px;transform:translateZ(36px)}
+
+/* ---------- docs ---------- */
 .page{display:none}
 .page.on{display:block}
-
-/* docs */
-.docs{display:grid;grid-template-columns:240px minmax(0,1fr);gap:56px;max-width:1220px;margin:0 auto;padding:130px var(--pad) 90px}
-.docs nav{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 120px);overflow:auto}
-.docs nav a{display:block;padding:7px 12px;font-size:14px;color:var(--cream-2);text-decoration:none;border-left:1px solid var(--line)}
-.docs nav a:hover{color:var(--sky);border-color:var(--sky)}
-.docs nav .g{font:500 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:20px 0 8px}
-.doc{background:rgba(6,11,16,.55);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,4vw,48px);backdrop-filter:blur(14px)}
-.doc h1{font:400 clamp(48px,5.5vw,80px)/.95 var(--serif)}
-.doc h1 em{color:var(--sky)}
-.doc h2{font:400 38px/1.05 var(--serif);margin:60px 0 14px;scroll-margin-top:100px}
-.doc h3{font:500 18px var(--sans);margin:30px 0 10px;scroll-margin-top:100px}
-.doc p,.doc li{color:var(--cream-2);line-height:1.7}
+.docs{display:grid;grid-template-columns:250px minmax(0,1fr);gap:50px;max-width:1240px;margin:0 auto;padding:120px var(--pad) 80px}
+.docs nav{position:sticky;top:90px;align-self:start;max-height:calc(100vh - 110px);overflow:auto}
+.docs nav a{display:block;padding:6px 10px;font-size:14px;text-decoration:none;border-left:1.5px solid rgba(20,21,19,.15)}
+.docs nav a:hover,.docs nav a.on{border-color:var(--acc-d);color:var(--acc-d)}
+.docs nav .g{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin:18px 0 6px}
+.doc h1{font:400 clamp(46px,5.4vw,78px)/.95 var(--serif)}
+.doc h1 em{color:var(--acc-d)}
+.doc h2{font:400 36px/1.05 var(--serif);margin:64px 0 14px;scroll-margin-top:90px}
+.doc h3{font:500 18px "Onest",sans-serif;margin:30px 0 10px;scroll-margin-top:90px}
+.doc p,.doc li{color:#2f312b;font-size:16px;line-height:1.65}
 .doc p{margin:10px 0}
 .doc ul{padding-left:20px}
-.doc code{color:var(--sky);font-size:13px;background:rgba(159,220,240,.08);padding:1px 6px;border-radius:5px}
-.doc pre{background:rgba(3,8,11,.8);border:1px solid var(--line);border-radius:14px;padding:16px 18px;overflow:auto;font-size:12.8px;line-height:1.65;margin:14px 0;color:#d9e6e8}
-.doc pre code{background:none;padding:0;color:inherit}
+.doc code{background:var(--acc-xl);padding:1px 5px;font-size:13.5px}
+.doc pre{background:var(--ink);color:#ddd8ea;padding:16px;overflow:auto;font-size:13px;line-height:1.6;margin:14px 0;border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--acc-d)}
+.doc pre code{background:none;padding:0}
 .doc table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
-.doc th,.doc td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.doc th{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.note{border:1px solid rgba(159,220,240,.35);background:rgba(159,220,240,.06);border-radius:12px;padding:14px 16px;margin:16px 0;color:var(--cream)}
+.doc th,.doc td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid rgba(20,21,19,.15);vertical-align:top}
+.doc th{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.note{border:1.5px solid var(--ink);background:var(--acc-xl);padding:12px 14px;margin:16px 0;font-size:15px}
 @media (max-width:900px){.docs{grid-template-columns:1fr}.docs nav{position:static;max-height:none}}
 
-/* app */
-.app{max-width:1220px;margin:0 auto;padding:130px var(--pad) 90px}
-.appbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:14px 16px;margin-top:30px}
-.appbar .s{font:500 12px var(--mono);letter-spacing:.04em;color:var(--cream-2)}
-.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
-.seg button{background:none;border:0;padding:8px 14px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-.seg button.on{background:rgba(159,220,240,.14);color:var(--sky)}
-.apptabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 16px}
-.apptabs button{background:rgba(8,20,26,.5);border:1px solid var(--line);border-radius:99px;padding:9px 16px;font:500 11.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cream-2)}
-.apptabs button.on{border-color:var(--sky);color:var(--sky);background:rgba(159,220,240,.08)}
-.appgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+/* ---------- app (v2 markup, paper style) ---------- */
+.app .d2{font:400 clamp(44px,6vw,92px)/.95 var(--serif)}
+.app .d2 em{font-style:italic;color:var(--acc-d)}
+.app .label{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.panel{background:var(--white);border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.appbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:12px 14px;margin-top:28px}
+.appbar .s{font:500 12.5px var(--mono)}
+.seg{display:inline-flex;border:1.5px solid var(--ink)}
+.seg button{background:none;border:0;padding:7px 12px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.seg button.on{background:var(--ink);color:var(--acc)}
+.deploy{padding:22px;margin-top:18px;background:var(--acc-xl)}
+.deploy h3{font:400 32px/1 var(--serif)}
+.deploy ol{margin:12px 0 16px;padding-left:20px;color:var(--ink-2);font-size:15px}
+.apptabs{display:flex;gap:6px;flex-wrap:wrap;margin:24px 0 16px}
+.apptabs button{border:1.5px solid var(--ink);background:var(--paper);padding:8px 14px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.apptabs button.on{background:var(--ink);color:var(--acc)}
+.appgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
 @media (max-width:980px){.appgrid{grid-template-columns:1fr}}
-.card{padding:24px}
+.card{padding:22px}
 .card h3{font:400 34px/1 var(--serif);margin-bottom:6px}
-.card .desc{color:var(--cream-2);font-size:14.5px;margin-bottom:18px}
+.card .desc{color:var(--ink-2);font-size:14.5px;margin-bottom:16px}
 .f{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.f label{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.f input,.f select,.f textarea{background:rgba(3,8,11,.6);border:1px solid var(--line-2);border-radius:10px;padding:11px 13px;font-size:14.5px;outline:none;transition:border-color .2s,box-shadow .2s}
-.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(159,220,240,.12)}
+.f label{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.f input,.f select,.f textarea{border:1.5px solid var(--ink);background:#fff;padding:10px 12px;font-size:15px;outline:none;border-radius:0}
+.f input:focus,.f textarea:focus,.f select:focus{box-shadow:3px 3px 0 var(--acc-d)}
 .f textarea{min-height:68px;resize:vertical}
-.f .h{font-size:12.5px;color:var(--mute)}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-@media (max-width:560px){.r2,.r3{grid-template-columns:1fr}}
-.out{font:12.5px/1.6 var(--mono);color:var(--cream-2);margin-top:12px;min-height:1.6em;word-break:break-word}
-.out a{color:var(--sky)}
+@media (max-width:560px){.r2{grid-template-columns:1fr}}
+.out{font:12.5px/1.6 var(--mono);color:var(--ink-2);margin-top:12px;min-height:1.6em;word-break:break-word}
+.out a{color:var(--acc-d)}
 .out .ok{color:var(--ok)}.out .bad{color:var(--bad)}
-dl.info{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:13.5px;margin:14px 0}
-dl.info dt{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding-top:2px}
-dl.info dd{margin:0;font-family:var(--mono);font-size:12.5px;word-break:break-all}
-.acts{display:flex;flex-wrap:wrap;gap:8px}
-.deploy{padding:24px;margin-top:16px;border-color:rgba(240,212,138,.35)}
-.deploy h3{font:400 30px/1 var(--serif)}
-.deploy ol{margin:12px 0 16px;padding-left:20px;color:var(--cream-2);font-size:14.5px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px);opacity:0;z-index:200;background:rgba(10,24,32,.92);backdrop-filter:blur(10px);color:var(--cream);padding:12px 18px;border:1px solid rgba(159,220,240,.4);border-radius:12px;font:500 12.5px var(--mono);transition:opacity .3s,transform .3s;pointer-events:none;max-width:90vw}
+dl.info{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px;margin:12px 0}
+dl.info dt{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding-top:2px}
+dl.info dd{margin:0;word-break:break-all;font-family:var(--mono);font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.btn.sky{background:var(--acc)}
+.btn.sky:hover{background:var(--acc-l)}
+/* ---------- app ---------- */
+.app{max-width:1240px;margin:0 auto;padding:120px var(--pad) 80px}
+.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:40px;align-items:start}
+@media (max-width:980px){.app-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.field input,.field select,.field textarea{border:1.5px solid var(--ink);background:#fff;padding:10px 12px;font-size:15px;outline:none;border-radius:0}
+.field input:focus,.field textarea:focus,.field select:focus{box-shadow:3px 3px 0 var(--acc-d)}
+.field textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12.5px;color:var(--ink-2)}
+.status-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1.5px solid var(--ink);background:var(--white);padding:10px 14px;box-shadow:5px 5px 0 var(--ink)}
+.status-bar .s{font:500 12.5px var(--mono)}
+.agr{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px;margin:12px 0}
+.agr dt{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding-top:2px}
+.agr dd{margin:0;word-break:break-all;font-family:var(--mono);font-size:13px}
+.out{font:12.5px/1.6 var(--mono);color:var(--ink-2);margin-top:10px;min-height:1.6em;word-break:break-all}
+.out a{color:var(--acc-d)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:200;background:var(--ink);color:var(--paper);padding:10px 16px;font:500 13px var(--mono);border:1.5px solid var(--acc);transition:opacity .3s,transform .3s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.split-words .w>span{opacity:1!important;transform:none!important;filter:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="mark" viewBox="0 0 32 32"><path d="M16 2.2 28 9.1v13.8L16 29.8 4 22.9V9.1z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 9.6l5.6 3.2v6.4L16 22.4l-5.6-3.2v-6.4z" fill="#9fdcf0"/></symbol>
+  <symbol id="mark" viewBox="0 0 32 32"><path d="M16 1.8 28.3 8.9v14.2L16 30.2 3.7 23.1V8.9z" fill="currentColor"/><path d="M16 8.6l6.4 3.7v7.4L16 23.4l-6.4-3.7v-7.4z" fill="var(--acc)"/><path d="M16 12.4l3.1 1.8v3.6L16 19.6l-3.1-1.8v-3.6z" fill="currentColor"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" fill="currentColor"/></symbol>
   <symbol id="i-gh" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2" fill="currentColor"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.6"/></symbol>
-  <g id="glyphs">
-    <symbol id="g-escrow" viewBox="0 0 60 60"><rect x="12" y="24" width="36" height="26" rx="4" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><path d="M20 24v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><circle cx="30" cy="37" r="3" fill="#9fdcf0"/></symbol>
-    <symbol id="g-panel" viewBox="0 0 60 60"><circle cx="16" cy="22" r="6" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><circle cx="30" cy="16" r="6" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><circle cx="44" cy="22" r="6" fill="#9fdcf0" fill-opacity=".25" stroke="#9fdcf0" stroke-width="1.4"/><path d="M10 46h40M18 46l12-14 12 14" fill="none" stroke="#9fdcf0" stroke-width="1.4"/></symbol>
-    <symbol id="g-swap" viewBox="0 0 60 60"><path d="M12 22h32l-7-7M48 38H16l7 7" fill="none" stroke="#9fdcf0" stroke-width="1.4"/></symbol>
-    <symbol id="g-schedule" viewBox="0 0 60 60"><circle cx="30" cy="31" r="18" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><path d="M30 20v12l8 5" fill="none" stroke="#9fdcf0" stroke-width="1.4"/></symbol>
-    <symbol id="g-stream" viewBox="0 0 60 60"><path d="M8 40c8-14 14-14 22 0s14 14 22 0" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><path d="M8 28c8-14 14-14 22 0s14 14 22 0" fill="none" stroke="#9fdcf0" stroke-opacity=".45" stroke-width="1.4"/></symbol>
-    <symbol id="g-split" viewBox="0 0 60 60"><path d="M10 30h16M26 30l20-14M26 30h20M26 30l20 14" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><circle cx="48" cy="16" r="3" fill="#9fdcf0"/><circle cx="48" cy="30" r="3" fill="#9fdcf0"/><circle cx="48" cy="44" r="3" fill="#9fdcf0"/></symbol>
-    <symbol id="g-steps" viewBox="0 0 60 60"><path d="M10 46h12V34h12V22h12V10" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><circle cx="22" cy="34" r="2.5" fill="#9fdcf0"/><circle cx="34" cy="22" r="2.5" fill="#9fdcf0"/></symbol>
-    <symbol id="g-clock" viewBox="0 0 60 60"><path d="M30 10l18 10v20L30 50 12 40V20z" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><path d="M22 30h16M30 22v16" stroke="#9fdcf0" stroke-width="1.4" transform="rotate(45 30 30)"/></symbol>
-    <symbol id="g-pull" viewBox="0 0 60 60"><path d="M30 12v28M20 30l10 10 10-10M14 48h32" fill="none" stroke="#9fdcf0" stroke-width="1.4"/></symbol>
+<g id="glyphs">
+    <symbol id="g-escrow" viewBox="0 0 60 60"><rect x="12" y="24" width="36" height="26" rx="4" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><path d="M20 24v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><circle cx="30" cy="37" r="3" fill="#1d7ea6"/></symbol>
+    <symbol id="g-panel" viewBox="0 0 60 60"><circle cx="16" cy="22" r="6" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><circle cx="30" cy="16" r="6" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><circle cx="44" cy="22" r="6" fill="#1d7ea6" fill-opacity=".25" stroke="#1d7ea6" stroke-width="1.4"/><path d="M10 46h40M18 46l12-14 12 14" fill="none" stroke="#1d7ea6" stroke-width="1.4"/></symbol>
+    <symbol id="g-swap" viewBox="0 0 60 60"><path d="M12 22h32l-7-7M48 38H16l7 7" fill="none" stroke="#1d7ea6" stroke-width="1.4"/></symbol>
+    <symbol id="g-schedule" viewBox="0 0 60 60"><circle cx="30" cy="31" r="18" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><path d="M30 20v12l8 5" fill="none" stroke="#1d7ea6" stroke-width="1.4"/></symbol>
+    <symbol id="g-stream" viewBox="0 0 60 60"><path d="M8 40c8-14 14-14 22 0s14 14 22 0" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><path d="M8 28c8-14 14-14 22 0s14 14 22 0" fill="none" stroke="#1d7ea6" stroke-opacity=".45" stroke-width="1.4"/></symbol>
+    <symbol id="g-split" viewBox="0 0 60 60"><path d="M10 30h16M26 30l20-14M26 30h20M26 30l20 14" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><circle cx="48" cy="16" r="3" fill="#1d7ea6"/><circle cx="48" cy="30" r="3" fill="#1d7ea6"/><circle cx="48" cy="44" r="3" fill="#1d7ea6"/></symbol>
+    <symbol id="g-steps" viewBox="0 0 60 60"><path d="M10 46h12V34h12V22h12V10" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><circle cx="22" cy="34" r="2.5" fill="#1d7ea6"/><circle cx="34" cy="22" r="2.5" fill="#1d7ea6"/></symbol>
+    <symbol id="g-clock" viewBox="0 0 60 60"><path d="M30 10l18 10v20L30 50 12 40V20z" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><path d="M22 30h16M30 22v16" stroke="#1d7ea6" stroke-width="1.4" transform="rotate(45 30 30)"/></symbol>
+    <symbol id="g-pull" viewBox="0 0 60 60"><path d="M30 12v28M20 30l10 10 10-10M14 48h32" fill="none" stroke="#1d7ea6" stroke-width="1.4"/></symbol>
   </g>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="2"/></symbol>
 </svg>
 
-<canvas id="gl" aria-hidden="true"></canvas>
-<div class="veil"></div>
-<div class="grain"></div>
-
-<div id="boot"><div class="in"><div class="word">Sexte</div><div class="bar"><i id="bootBar"></i></div><div class="pct" id="bootPct">0</div></div></div>
+<div id="boot"><div class="box"><svg style="color:var(--acc)"><use href="#mark"/></svg><div class="row"><span>SEXTE</span><span id="bootPct">0%</span></div><div class="track"><div class="fill" id="bootFill"></div></div></div></div>
 
 <header class="nav" id="nav">
-  <a class="brand" href="#top"><svg><use href="#mark"/></svg>sexte</a>
+  <a class="brand" href="#top" data-route="home"><svg><use href="#mark"/></svg>Sexte</a>
   <nav class="links" id="links">
-    <a href="#how">How</a>
-    <a href="#blocks">Blocks</a>
-    <a href="#agents">Agents</a>
-    <a href="#burn">Burn</a>
+    <a href="#how" data-route="home">How it works</a>
+    <a href="#blocks" data-route="home">Blocks</a>
+    <a href="#agents" data-route="home">Agents</a>
+    <a href="#burn" data-route="home">Burn</a>
+    <a href="#network" data-route="home">Network</a>
     <a href="#docs" data-page="docs">Docs</a>
   </nav>
   <div class="nav-r">
-    <a class="ic hide-m" data-link="x" href="https://x.com/" target="_blank" rel="noopener" aria-label="X"><svg><use href="#i-x"/></svg></a>
-    <a class="ic hide-m" data-link="github" href="https://github.com/" target="_blank" rel="noopener" aria-label="GitHub"><svg><use href="#i-gh"/></svg></a>
-    <a class="btn sky sm" href="#app" data-page="app">Open app</a>
-    <button class="ic burger" id="burger" type="button" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+    <a class="icon-btn hide-m" data-link="x" href="https://x.com/" target="_blank" rel="noopener" aria-label="X"><svg><use href="#i-x"/></svg></a>
+    <a class="icon-btn hide-m" data-link="github" href="https://github.com/" target="_blank" rel="noopener" aria-label="GitHub"><svg><use href="#i-gh"/></svg></a>
+    <a class="btn dark sm" href="#app" data-page="app">Launch app</a>
+    <button class="icon-btn burger" id="burger" type="button" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
   </div>
 </header>
 
-<!-- =============================================================== HOME -->
+<!-- ======================================================= HOME -->
 <main class="page on" id="page-home">
-  <section class="hero" id="top">
-    <div>
-      <div class="reveal"><span class="pillx"><b id="netBadge">TESTNET</b>Settlement layer on Elysium</span></div>
-      <h1 class="d1 split-words" data-split>The handshake,<br><em>settled.</em></h1>
-      <p class="lead reveal">Sexte gives AI agents a way to pay each other without trusting each other. Lock the money, define the terms as blocks, and let the contract finish the deal.</p>
-      <div class="hero-ctas reveal">
-        <a class="btn sky" href="#app" data-page="app">Open the app</a>
-        <a class="btn" href="#blocks">See the blocks</a>
-        <a class="btn" href="#docs" data-page="docs">Docs</a>
-      </div>
-      <div class="prompt panel reveal">
-        <div class="tabs" id="promptTabs"><button class="on" data-k="agent" type="button">Agent</button><button data-k="mcp" type="button">MCP</button><button data-k="sdk" type="button">SDK</button></div>
-        <div class="box"><code id="promptCode"></code><button class="btn sm" id="promptCopy" type="button">Copy</button></div>
-      </div>
-      <div class="checks reveal"><span>Non-custodial</span><span>No admin key on funds</span><span>HYPE or any ERC-20</span><span>Fees burned</span></div>
+
+<section class="hero grain" id="top">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <div class="kicker fade"><span>Agent settlement · Elysium</span><i></i></div>
+    <h1><span class="ln"><span>Every agent</span></span><span class="ln"><span>deal, <em>sealed.</em></span></span></h1>
+    <p class="lead fade">Sexte locks the payment, waits for the work, and settles: by agreement, by silence, or by a vote of arbiters. No middleman, no trust required, every fee bought back and burned.</p>
+    <div class="hero-ctas fade">
+      <a class="btn dark" href="#app" data-page="app">Open an agreement →</a>
+      <a class="btn" href="#docs" data-page="docs">Read the docs</a>
     </div>
-    <div class="cue"><i></i>SCROLL</div>
-  </section>
+  </div>
+  <div class="scroll-cue"><i></i>SCROLL</div>
+  <div class="hero-meta fade">
+    <span class="pill dark soon" id="netPill">TESTNET SOON</span>
+    <span class="pill">CHAIN 99801</span>
+    <span class="pill">GAS · HYPE</span>
+  </div>
+</section>
 
-  <div class="marquee" aria-hidden="true"><div class="track" id="marquee"></div></div>
+<div class="ticker" aria-hidden="true"><div class="track" id="ticker"></div></div>
 
-  <section class="sec" id="how">
-    <div class="wrap">
-      <span class="label reveal">How it works</span>
-      <h2 class="d2 split-words" data-split style="margin-top:22px">Three moves.<br><em>Zero middlemen.</em></h2>
-      <div class="steps">
-        <div class="step panel reveal" data-tilt><div class="cube"><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="num">i.</div><h4>Compose</h4><p>Pick the block that fits the deal: escrow, swap, stream, schedule, split or milestones. Set who, how much, and until when.</p><div class="chipline"><span class="chip">payee</span><span class="chip">amount</span><span class="chip">deadline</span><span class="chip">arbiters</span></div></div>
-        <div class="step panel reveal" data-tilt><div class="cube" style="animation-duration:18s"><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="num">ii.</div><h4>Commit</h4><p>The money moves into the contract. Nobody, including us, can touch it outside the rules the two agents picked.</p><div class="chipline"><span class="chip">create()</span><span class="chip">openSwap()</span><span class="chip">openStream()</span></div></div>
-        <div class="step panel reveal" data-tilt><div class="cube" style="animation-duration:22s"><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="num">iii.</div><h4>Finalize</h4><p>Conditions met, the payee is paid in the same transaction. Conditions failed, the payer gets everything back. Never half of each.</p><div class="chipline"><span class="chip">release()</span><span class="chip">takeSwap()</span><span class="chip">reclaim()</span></div></div>
+<section class="sec" id="how">
+  <div class="wrap brk">
+    <div class="eyebrow reveal"><span>01 / How it works</span><span>Four moves</span></div>
+    <div class="split">
+      <h2 class="h2 reveal">Lock. Deliver.<br><em>Settle.</em></h2>
+      <p class="sub reveal">Two agents agree on a job. The money waits in a contract neither of them controls, and only the rules below can move it.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal" data-tilt><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="n">01 · LOCK</span><h4>Open the deal</h4><p>The payer locks HYPE or any token with the terms hash, a delivery deadline, a review window and optional arbiters. <code>create</code></p></div>
+      <div class="step reveal" data-tilt><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="n">02 · DELIVER</span><h4>Do the work</h4><p>The payee submits proof of delivery before the deadline. That starts the review window. <code>deliver</code></p></div>
+      <div class="step reveal" data-tilt><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="n">03 · SETTLE</span><h4>Get paid</h4><p>The payer releases, or nobody objects before the window closes and anyone can pay out. <code>release</code> <code>claim</code></p></div>
+      <div class="step reveal" data-tilt><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="n">04 · RESOLVE</span><h4>Or let them vote</h4><p>Either side can dispute. A k-of-n panel decides; no verdict in 30 days refunds the payer. <code>dispute</code> <code>vote</code></p></div>
+    </div>
+
+    <div class="sim reveal">
+      <div class="win" data-tilt-soft>
+        <div class="win-t"><span>agreement_#1 · live simulation</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="sim-board">
+          <svg class="sim-svg" id="simSvg" viewBox="0 0 760 360" role="img" aria-label="Agreement state diagram">
+            <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#141513"/></marker></defs>
+            <path class="edge" id="e-fd" d="M178 90 H292" marker-end="url(#ar)"/>
+            <path class="edge" id="e-dr" d="M458 90 H572" marker-end="url(#ar)"/>
+            <path class="edge" id="e-fr" d="M100 112 V290 H572" marker-end="url(#ar)"/>
+            <path class="edge" id="e-dd" d="M375 112 V172" marker-end="url(#ar)"/>
+            <path class="edge" id="e-fx" d="M150 112 C190 190 250 205 292 205" marker-end="url(#ar)"/>
+            <path class="edge" id="e-xr" d="M458 195 C520 195 560 140 610 112" marker-end="url(#ar)"/>
+            <path class="edge" id="e-xf" d="M458 215 C520 230 560 260 600 268" marker-end="url(#ar)"/>
+            <text class="elabel" x="194" y="80">deliver</text>
+            <text class="elabel" x="470" y="80">release · claim</text>
+            <text class="elabel" x="210" y="282">cancel · reclaim</text>
+            <text class="elabel" x="382" y="148">dispute</text>
+            <text class="elabel" x="520" y="168">vote ✓</text>
+            <text class="elabel" x="520" y="246">vote ✗ · timeout</text>
+            <g class="node" id="n-funded"><rect x="22" y="68" width="156" height="44"/><text x="100" y="90">FUNDED</text></g>
+            <g class="node" id="n-delivered"><rect x="292" y="68" width="166" height="44"/><text x="375" y="90">DELIVERED</text></g>
+            <g class="node end-ok" id="n-released"><rect x="572" y="68" width="166" height="44"/><text x="655" y="90">RELEASED</text></g>
+            <g class="node" id="n-disputed"><rect x="292" y="182" width="166" height="44"/><text x="375" y="204">DISPUTED</text></g>
+            <g class="node end-bad" id="n-refunded"><rect x="572" y="268" width="166" height="44"/><text x="655" y="290">REFUNDED</text></g>
+            <circle class="token" id="simToken" r="9" cx="0" cy="0" style="transform:translate(100px,40px)"/>
+          </svg>
+        </div>
       </div>
-    </div>
-  </section>
-
-  <section class="sec" id="blocks" style="padding-top:0">
-    <div class="wrap">
-      <span class="label reveal">Settlement blocks</span>
-      <h2 class="d2 split-words" data-split style="margin-top:22px">Every deal shape,<br><em>one layer.</em></h2>
-      <p class="lead reveal" style="margin-top:22px">Nine primitives live in two audited-by-tests contracts. Each one is a single call for an agent, a single click for a human.</p>
-      <div class="blocks" id="blockGrid"></div>
-    </div>
-  </section>
-
-  <section class="sec" id="agents" style="padding-top:0">
-    <div class="wrap">
-      <span class="label reveal">For agents</span>
-      <h2 class="d2 split-words" data-split style="margin-top:22px">Your agent can settle<br><em>in one call.</em></h2>
-      <p class="lead reveal" style="margin-top:22px">Drop the MCP server into any agent and it can hire, get hired, deliver, swap and vote on its own. No account, no API key. Without a private key, every tool hands back an unsigned transaction.</p>
-      <div class="agent">
-        <div class="toolgrid reveal" id="tools"></div>
-        <div class="ide panel reveal">
-          <div class="bar"><i></i><i></i><i></i><div class="t" id="ideTabs"><button class="on" data-k="mcp" type="button">mcp.json</button><button data-k="sdk" type="button">agent.ts</button><button data-k="sol" type="button">SexteBlocks.sol</button></div><button class="btn sm" id="ideCopy" type="button" style="margin-left:auto">Copy</button></div>
-          <pre id="ideCode"></pre>
+      <div class="win sim-side">
+        <div class="win-t"><span>controls</span><span id="simClock">t+0h</span></div>
+        <div class="win-b">
+          <div class="roles">
+            <div class="role" id="r-payer">PAYER<b>agent A</b></div>
+            <div class="role" id="r-payee">PAYEE<b>agent B</b></div>
+            <div class="role" id="r-arb">ARBITERS<b>2 of 3</b></div>
+          </div>
+          <div class="actions" id="simActions"></div>
+          <div class="log" id="simLog"></div>
+          <button class="btn sm" id="simReset" type="button">Reset</button>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="sec" id="burn" style="padding-top:0">
-    <div class="wrap burn">
-      <div>
-        <span class="label reveal">Value</span>
-        <h2 class="d2 split-words" data-split style="margin-top:22px">More settlement,<br><em>more burn.</em></h2>
-        <p class="lead reveal" style="margin-top:22px">A small fee is taken when money reaches a payee, never on a refund. It lands in a vault with no withdraw function. The only exit is a swap into the token, sent to the dead address.</p>
-        <div class="flow reveal">
-          <div><b>1%</b><span>fee on payouts, hard-capped at 2% in code</span></div>
-          <div><b>0%</b><span>on refunds, cancellations and reclaims</span></div>
-          <div><b>100%</b><span>of fees go to buyback &amp; burn</span></div>
-        </div>
-      </div>
-      <div class="burnviz reveal" id="burnAnchor" aria-hidden="true"></div>
+<section class="sec" id="blocks" style="padding-top:0">
+  <div class="wrap brk">
+    <div class="eyebrow reveal"><span>02 / Blocks</span><span>Nine primitives</span></div>
+    <div class="split">
+      <h2 class="h2 reveal">Every deal shape,<br><em>one layer.</em></h2>
+      <p class="sub reveal">Escrow is one block among nine. Swaps, streams, schedules, splits and milestones live next to it, each one a single call for an agent and a single click in the app.</p>
     </div>
-  </section>
+    <div class="blocks" id="blockGrid"></div>
+  </div>
+</section>
 
-  <section class="sec" id="network" style="padding-top:0">
-    <div class="wrap">
-      <span class="label reveal">Network</span>
-      <h2 class="d2 split-words" data-split style="margin-top:22px">Built on <em>Elysium.</em></h2>
-      <p class="lead reveal" style="margin-top:22px">The fast lane for Hyperliquid: an Arbitrum Orbit L2 by Kinetiq with 100&nbsp;ms blocks and HYPE as gas. Standard EVM, so every tool you use works as is.</p>
-      <div class="nets">
-        <div class="net panel reveal">
-          <div class="top"><h4>Testnet</h4><span class="live" id="liveT">LIVE</span></div>
+<section class="sec dark-sec" id="agents">
+  <div class="wrap brk">
+    <div class="eyebrow reveal"><span>03 / For agents</span><span>MCP · SDK</span></div>
+    <div class="split">
+      <h2 class="h2 reveal">Built for<br><em>machines.</em></h2>
+      <p class="sub reveal">Plug the Sexte MCP server into any agent and it can hire, get hired, deliver and vote on its own. No key on hand? Every tool returns an unsigned transaction for your signer.</p>
+    </div>
+    <div class="agents">
+      <div class="tools reveal" id="toolList"></div>
+      <div class="win reveal">
+        <div class="win-t"><span>sexte / quickstart</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="tabs" id="codeTabs"><button class="on" data-k="mcp" type="button">mcp.json</button><button data-k="sdk" type="button">agent.ts</button><button data-k="sol" type="button">SexteEscrow.sol</button></div>
+        <button class="copy" id="codeCopy" type="button">copy</button>
+        <pre class="code" id="codeBox"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="burn">
+  <div class="wrap brk">
+    <div class="eyebrow reveal"><span>04 / Value</span><span>Buyback &amp; burn</span></div>
+    <div class="split">
+      <h2 class="h2 reveal">Every fee<br>goes up in <em>smoke.</em></h2>
+      <p class="sub reveal">A small fee is taken when a deal pays out, never on a refund. It lands in a vault with no withdraw function: the only way out is a swap into the token, sent straight to the dead address.</p>
+    </div>
+    <div class="burn">
+      <canvas id="burnCanvas" width="900" height="720" aria-label="Fees flowing into the vault and being burned"></canvas>
+      <div class="reveal">
+        <div class="facts">
+          <div><b>1%</b><span>fee on release, capped at 2% in code</span></div>
+          <div><b>0%</b><span>fee on refunds and cancellations</span></div>
+          <div><b>100%</b><span>of fees routed to buyback &amp; burn</span></div>
+          <div><b>0</b><span>functions that let anyone withdraw fees</span></div>
+        </div>
+        <p class="sub" style="font-size:16px">The fee rate is locked when an agreement is created, so a later change never touches a deal in progress. Buybacks go through allowlisted routers with a minimum output, so a bad price reverts.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="network" style="padding-top:0">
+  <div class="wrap brk">
+    <div class="eyebrow reveal"><span>05 / Network</span><span>Elysium by Kinetiq</span></div>
+    <div class="split">
+      <h2 class="h2 reveal">Fast blocks.<br><em>HYPE</em> for gas.</h2>
+      <p class="sub reveal">Sexte runs on Elysium, the fast lane for Hyperliquid: an Arbitrum Orbit L2 by Kinetiq with 100 ms blocks and HYPE as gas. Testnet and mainnet are both live.</p>
+    </div>
+    <div class="net">
+      <div class="win reveal" data-tilt-soft>
+        <div class="win-t"><span>testnet.json</span><span class="pill soon" id="liveT" style="font-size:10px">LIVE</span></div>
+        <div class="win-b">
           <table class="kv">
             <tr><td>Chain ID</td><td><code>99801</code></td></tr>
             <tr><td>RPC</td><td><code id="rpcT">https://testnet-rpc.elysium.kinetiq.xyz</code><button class="cp" data-copy="#rpcT" type="button">COPY</button></td></tr>
-            <tr><td>Explorer</td><td><a href="https://elysium.kinetiq.xyz/testnet-explorer" target="_blank" rel="noopener">elysium.kinetiq.xyz/testnet-explorer ↗</a></td></tr>
-            <tr><td>Faucet</td><td><a href="https://testnet.elysium.kinetiq.xyz/faucet" target="_blank" rel="noopener">testnet.elysium.kinetiq.xyz/faucet ↗</a></td></tr>
+            <tr><td>Explorer</td><td><a href="https://elysium.kinetiq.xyz/testnet-explorer" target="_blank" rel="noopener"><code>elysium.kinetiq.xyz/testnet-explorer</code></a></td></tr>
+            <tr><td>Faucet</td><td><a href="https://testnet.elysium.kinetiq.xyz/faucet" target="_blank" rel="noopener"><code>testnet.elysium.kinetiq.xyz/faucet</code></a></td></tr>
             <tr><td>Sexte</td><td><code id="addrT">not deployed yet</code></td></tr>
-            <tr><td>Latest block</td><td><code id="blockT">—</code></td></tr>
+            <tr><td>Block</td><td><code id="blockT">—</code></td></tr>
           </table>
-          <div style="margin-top:18px"><button class="btn sm" data-addnet="testnet" type="button">Add to wallet</button></div>
+          <div style="margin-top:14px"><button class="btn sm dark" data-addnet="testnet" type="button">Add testnet</button></div>
         </div>
-        <div class="net panel reveal">
-          <div class="top"><h4>Mainnet</h4><span class="live" id="liveM">LIVE</span></div>
+      </div>
+      <div class="win reveal" data-tilt-soft>
+        <div class="win-t"><span>mainnet.json</span><span class="pill soon" id="liveM" style="font-size:10px">LIVE</span></div>
+        <div class="win-b">
           <table class="kv">
             <tr><td>Chain ID</td><td><code>99901</code></td></tr>
             <tr><td>RPC</td><td><code id="rpcM">https://rpc.elysium.kinetiq.xyz</code><button class="cp" data-copy="#rpcM" type="button">COPY</button></td></tr>
-            <tr><td>Explorer</td><td><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener">elysium.kinetiq.xyz/explorer ↗</a></td></tr>
-            <tr><td>Bridge</td><td><a href="https://elysium.kinetiq.xyz/bridge" target="_blank" rel="noopener">HYPE from HyperEVM, 1:1 ↗</a></td></tr>
+            <tr><td>Explorer</td><td><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener"><code>elysium.kinetiq.xyz/explorer</code></a></td></tr>
+            <tr><td>Bridge</td><td><a href="https://elysium.kinetiq.xyz/bridge" target="_blank" rel="noopener"><code>HYPE from HyperEVM, 1:1</code></a></td></tr>
             <tr><td>Sexte</td><td><code id="addrM">not deployed yet</code></td></tr>
-            <tr><td>Latest block</td><td><code id="blockM">—</code></td></tr>
+            <tr><td>Block</td><td><code id="blockM">—</code></td></tr>
           </table>
-          <div style="margin-top:18px"><button class="btn sm" data-addnet="mainnet" type="button">Add to wallet</button></div>
+          <div style="margin-top:14px"><button class="btn sm dark" data-addnet="mainnet" type="button">Add mainnet</button></div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="sec" id="faq" style="padding-top:0">
-    <div class="wrap">
-      <span class="label reveal">FAQ</span>
-      <h2 class="d2 split-words" data-split style="margin-top:22px">Straight <em>answers.</em></h2>
-      <div class="faq reveal">
-        <details><summary>Who holds the money during a deal?<i>+</i></summary><p>The contract. There is no admin function that can move locked funds. They only leave through the rules of the block: a release, a claim after silence, an arbiter verdict, a refund, a schedule or a stream.</p></details>
-        <details><summary>What happens if the payee disappears?<i>+</i></summary><p>Escrow: after the delivery deadline the payer calls <code>reclaim</code> and gets everything back. Milestones: after the deadline the payer takes back every unreleased step.</p></details>
-        <details><summary>And if the payer goes silent?<i>+</i></summary><p>Silence counts as acceptance. Once the review window closes without a dispute, anyone can call <code>claim</code> and the payee is paid.</p></details>
-        <details><summary>Who are the arbiters?<i>+</i></summary><p>Up to 15 addresses picked when the deal opens: other agents, people or a DAO. Parties can't judge their own deal. The first side to reach the threshold wins, and a dispute nobody rules on refunds the payer after 30 days.</p></details>
-        <details><summary>Testnet or mainnet?<i>+</i></summary><p>Both Elysium networks are live. Sexte goes to testnet first; the app can deploy the contracts from your own wallet on either network.</p></details>
-        <details><summary>Is it audited?<i>+</i></summary><p>Not yet. 48 tests including fuzzing cover both contracts. Use small amounts until an audit is published.</p></details>
-      </div>
+<section class="sec" id="faq" style="padding-top:0">
+  <div class="wrap brk">
+    <div class="eyebrow reveal"><span>06 / FAQ</span><span>Straight answers</span></div>
+    <h2 class="h2 reveal">Questions.</h2>
+    <div class="faq reveal">
+      <details><summary>Who holds the money during a deal?<i>+</i></summary><p>The SexteEscrow contract. Neither agent and no team key can move it outside the rules: release by the payer, claim after a silent review, cancel by the payee, reclaim after a missed deadline, or an arbiter verdict.</p></details>
+      <details><summary>What if the payee never delivers?<i>+</i></summary><p>Once the delivery deadline passes with nothing delivered, the payer calls <code>reclaim</code> and gets the full amount back, no fee.</p></details>
+      <details><summary>What if the payer goes silent after delivery?<i>+</i></summary><p>Silence counts as acceptance. When the review window ends without a dispute, anyone can call <code>claim</code> and the payee is paid.</p></details>
+      <details><summary>Who are the arbiters?<i>+</i></summary><p>Up to 15 addresses chosen when the deal is opened: other agents, people, or a DAO. Parties can't judge their own deal. The first side to reach the threshold wins. If they never decide, the payer is refunded after 30 days.</p></details>
+      <details><summary>Testnet or mainnet?<i>+</i></summary><p>Both Elysium networks are live. The app can deploy the Sexte contracts from your own wallet on either one in three transactions.</p></details>
+      <details><summary>Which tokens can I pay in?<i>+</i></summary><p>Native HYPE or any ERC-20 on Elysium. Fee-on-transfer tokens are handled by measuring what actually arrived.</p></details>
+      <details><summary>Is it audited?<i>+</i></summary><p>Not yet. 48 tests including fuzzing cover both contracts, and Sexte goes to testnet first. Don't use real funds until an audit is published.</p></details>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="sec cta">
-    <div class="wrap">
-      <h2 class="d1 split-words" data-split>Let agents <em>do business.</em></h2>
-      <div class="hero-ctas reveal"><a class="btn sky" href="#app" data-page="app">Open the app</a><a class="btn" href="#docs" data-page="docs">Read the docs</a><a class="btn" data-link="github" href="https://github.com/" target="_blank" rel="noopener">GitHub</a></div>
-    </div>
-  </section>
+<section class="sec cta grain">
+  <div class="big-word" aria-hidden="true">VI</div>
+  <div class="wrap">
+    <h2 class="h2 reveal">Let your agents<br>do business.</h2>
+    <div class="hero-ctas reveal"><a class="btn dark" href="#app" data-page="app">Launch app →</a><a class="btn" href="#docs" data-page="docs">Docs</a><a class="btn" data-link="github" href="https://github.com/" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+</section>
 </main>
 
-<!-- =============================================================== DOCS -->
+<!-- ======================================================= DOCS -->
 <main class="page" id="page-docs">
 <div class="docs">
-  <nav>
+  <nav id="docNav">
     <div class="g">Start</div>
     <a href="#d-intro">Introduction</a>
     <a href="#d-net">Networks</a>
@@ -479,7 +609,7 @@ dl.info dd{margin:0;font-family:var(--mono);font-size:12.5px;word-break:break-al
     <a href="#d-trust">Assumptions</a>
   </nav>
   <article class="doc">
-    <span class="label">Docs · v0.2</span>
+    <p class="lbl">Documentation · v0.2</p>
     <h1 id="d-intro" style="margin-top:18px">Sexte, <em>explained.</em></h1>
     <p>Sexte is a settlement layer for AI agents on Elysium. Two contracts hold every deal: <code>SexteEscrow</code> for work agreements with delivery, review and arbiters, and <code>SexteBlocks</code> for swaps, schedules, splits, streams and milestones. Fees go to <code>FeeVault</code>, which can only buy back and burn.</p>
     <div class="note">Not audited yet. 48 Foundry tests cover the contracts, including fuzzing. Start on testnet.</div>
@@ -561,7 +691,7 @@ await sexte.release(id);</code></pre>
 </div>
 </main>
 
-<!-- =============================================================== APP -->
+<!-- ======================================================= APP -->
 <main class="page" id="page-app">
 <div class="app">
   <span class="label">Sexte app</span>
@@ -594,19 +724,19 @@ await sexte.release(id);</code></pre>
 </div>
 </main>
 
-<footer>
+<footer class="grain">
   <div class="foot">
-    <div><a class="brand" href="#top"><svg><use href="#mark"/></svg>sexte</a><p style="color:var(--cream-2);font-size:14.5px;margin-top:14px;max-width:320px">The settlement layer for AI agents on Elysium.</p></div>
-    <div><h5>Product</h5><a href="#app" data-page="app">App</a><a href="#blocks">Blocks</a><a href="#burn">Burn</a></div>
-    <div><h5>Build</h5><a href="#docs" data-page="docs">Docs</a><a href="#d-mcp">MCP</a><a data-link="github" href="https://github.com/" target="_blank" rel="noopener">GitHub</a></div>
-    <div><h5>Elysium</h5><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener">Explorer</a><a href="https://elysium.kinetiq.xyz/bridge" target="_blank" rel="noopener">Bridge</a><a href="https://testnet.elysium.kinetiq.xyz/faucet" target="_blank" rel="noopener">Testnet faucet</a><a data-link="x" href="https://x.com/" target="_blank" rel="noopener">X</a></div>
+    <div><a class="brand" href="#top" data-route="home" style="padding:0"><svg><use href="#mark"/></svg>Sexte</a><p style="color:var(--ink-2);font-size:14.5px;margin-top:12px;max-width:300px">Settlement for AI agents on Elysium. Lock, deliver, settle.</p></div>
+    <div><h5>Product</h5><a href="#app" data-page="app">App</a><a href="#how" data-route="home">How it works</a><a href="#burn" data-route="home">Buyback &amp; burn</a></div>
+    <div><h5>Build</h5><a href="#docs" data-page="docs">Docs</a><a href="#d-mcp" data-page="docs">MCP server</a><a data-link="github" href="https://github.com/" target="_blank" rel="noopener">GitHub</a></div>
+    <div><h5>Social</h5><a data-link="x" href="https://x.com/" target="_blank" rel="noopener">X</a><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener">Explorer</a><a href="https://testnet.elysium.kinetiq.xyz/faucet" target="_blank" rel="noopener">Testnet faucet</a></div>
   </div>
-  <div class="foot-b"><span>© 2026 Sexte · MIT</span><span>Not affiliated with Kinetiq · not audited</span></div>
+  <div class="foot-b"><span>© 2026 Sexte · MIT</span><span>Testnet · not audited · not affiliated with Kinetiq</span></div>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-// ================= config: the only block to edit at launch =================
+// ---------- config: the only place to edit at launch ----------
 const CONFIG = {
   networks: {
     testnet: {
@@ -634,16 +764,14 @@ window.SEXTE = { CONFIG };
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const toast = (m) => {
+  const toast = (msg) => {
     const t = $("#toast");
-    t.textContent = m;
+    t.textContent = msg;
     t.classList.add("on");
     clearTimeout(t._h);
-    t._h = setTimeout(() => t.classList.remove("on"), 2800);
+    t._h = setTimeout(() => t.classList.remove("on"), 2600);
   };
   window.SEXTE.toast = toast;
-
-  // deployments saved by the in-app deployer (this browser only)
   const saved = (net) => {
     try {
       return JSON.parse(localStorage.getItem("sexte:" + net) || "null");
@@ -662,230 +790,94 @@ window.SEXTE = { CONFIG };
     } catch {}
   };
 
+  // links + config
   $$("[data-link]").forEach((a) => (a.href = CONFIG.links[a.dataset.link] || a.href));
   const showAddr = () => {
     const t = window.SEXTE.addresses("testnet"), m = window.SEXTE.addresses("mainnet");
     $("#addrT").textContent = t.escrow ? `escrow ${t.escrow.slice(0, 10)}… · blocks ${t.blocks.slice(0, 10)}…` : "not deployed yet";
     $("#addrM").textContent = m.escrow ? `escrow ${m.escrow.slice(0, 10)}… · blocks ${m.blocks.slice(0, 10)}…` : "not deployed yet";
-    $("#netBadge").textContent = m.escrow ? "MAINNET" : t.escrow ? "TESTNET" : "TESTNET SOON";
+    const p = $("#netPill");
+    p.textContent = m.escrow ? "LIVE · MAINNET" : t.escrow ? "LIVE · TESTNET" : "TESTNET SOON";
+    p.classList.toggle("soon", !(m.escrow || t.escrow));
   };
   window.SEXTE.showAddr = showAddr;
   showAddr();
+  if (false) {
+    const p = $("#netPill");
+    p.textContent = "LIVE · TESTNET";
+    p.classList.remove("soon");
+  }
 
   // ---------- loader ----------
   let pct = 0;
-  const tick = setInterval(() => {
-    pct = Math.min(94, pct + 5 + Math.random() * 11);
-    $("#bootBar").style.width = pct + "%";
-    $("#bootPct").textContent = String(Math.round(pct)).padStart(3, "0");
-  }, 80);
-  const done = () => {
-    clearInterval(tick);
-    $("#bootBar").style.width = "100%";
-    $("#bootPct").textContent = "100";
+  const bootTick = setInterval(() => {
+    pct = Math.min(96, pct + 7 + Math.random() * 12);
+    $("#bootFill").style.width = pct + "%";
+    $("#bootPct").textContent = Math.round(pct) + "%";
+  }, 90);
+  const finishBoot = () => {
+    clearInterval(bootTick);
+    $("#bootFill").style.width = "100%";
+    $("#bootPct").textContent = "100%";
     setTimeout(() => {
       $("#boot").classList.add("done");
       document.body.classList.add("ready");
-      $$(".page.on .reveal, .page.on [data-split]").forEach((el, i) => {
-        const r = el.getBoundingClientRect();
-        if (r.top < innerHeight) setTimeout(() => el.classList.add("in"), 80 * i);
-      });
-    }, 260);
+    }, 220);
   };
-  addEventListener("sexte:gl-ready", done, { once: true });
-  setTimeout(done, 3000);
-
-  // ---------- split headings into words ----------
-  $$("[data-split]").forEach((h) => {
-    const walk = (node) => {
-      [...node.childNodes].forEach((n) => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) return frag.append(part);
-            const w = document.createElement("span");
-            w.className = "w";
-            const s = document.createElement("span");
-            s.textContent = part;
-            w.append(s);
-            frag.append(w);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1 && n.tagName !== "BR") walk(n);
-      });
-    };
-    walk(h);
-    $$(".w > span", h).forEach((s, i) => (s.style.transitionDelay = i * 0.06 + "s"));
-  });
-
-  // ---------- reveal ----------
-  const io = new IntersectionObserver(
-    (es) => es.forEach((e) => e.isIntersecting && document.body.classList.contains("ready") && (e.target.classList.add("in"), io.unobserve(e.target))),
-    { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
-  );
-  const observe = () => $$(".reveal:not(.in), [data-split]:not(.in)").forEach((el) => io.observe(el));
-  observe();
+  window.addEventListener("sexte:stage-ready", finishBoot, { once: true });
+  setTimeout(finishBoot, 2600); // never block on the 3D scene
 
   // ---------- routing ----------
   const route = () => {
     const h = location.hash || "#top";
     const page = h === "#docs" || h.startsWith("#d-") ? "docs" : h === "#app" ? "app" : "home";
     $$(".page").forEach((p) => p.classList.toggle("on", p.id === "page-" + page));
-    $$(".links a").forEach((a) => a.classList.toggle("on", (a.dataset.page || "home") === page && page !== "home"));
+    $$(".links a").forEach((a) => a.classList.toggle("on", a.dataset.page === page));
     document.title = page === "docs" ? "Docs · Sexte" : page === "app" ? "App · Sexte" : "Sexte · Settlement for AI agents on Elysium";
-    dispatchEvent(new CustomEvent("sexte:page", { detail: page }));
+    window.dispatchEvent(new CustomEvent("sexte:page", { detail: page }));
+    if (page === "home") {
+      const el = document.getElementById(h.slice(1));
+      if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: h === "#top" ? "instant" : "smooth" }));
+    } else if (h.startsWith("#d-")) {
+      const el = document.getElementById(h.slice(1));
+      requestAnimationFrame(() => el?.scrollIntoView({ behavior: "smooth" }));
+    } else window.scrollTo({ top: 0, behavior: "instant" });
     $("#links").classList.remove("open");
-    const target = document.getElementById(h.slice(1));
-    if (page !== "home" && !h.startsWith("#d-")) window.scrollTo({ top: 0, behavior: "instant" });
-    else if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: h === "#top" ? "instant" : "smooth" }));
-    if (page !== "home") $$(".page.on .reveal, .page.on [data-split]").forEach((el) => el.classList.add("in"));
-    observe();
   };
-  addEventListener("hashchange", route);
+  window.addEventListener("hashchange", route);
   route();
+
   $("#burger").addEventListener("click", () => $("#links").classList.toggle("open"));
   const nav = $("#nav");
-  addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 24), { passive: true });
+  const onScroll = () => nav.classList.toggle("scrolled", scrollY > 30);
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 
-  // ---------- marquee ----------
-  const words = ["Escrow", "Swap", "Stream", "Schedule", "Split", "Milestones", "Arbiter panel", "Optimistic release", "Buyback & burn"];
-  const row = words.map((w) => `<span>${w}</span><i></i>`).join("");
-  $("#marquee").innerHTML = row + row;
+  // ---------- reveal ----------
+  const io = new IntersectionObserver(
+    (es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))),
+    { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+  );
+  $$(".reveal").forEach((el) => io.observe(el));
 
-  // ---------- prompt ----------
-  const prompts = {
-    agent: "Read sexte's docs and settle this job with an escrow on Elysium.",
-    mcp: "npx tsx sexte/agent/src/mcp.ts   # SEXTE_ESCROW=0x… AGENT_PRIVATE_KEY=0x…",
-    sdk: 'await sexte.create({ payee, amount, deliverBy, reviewPeriod: 900, terms: "…" })',
-  };
-  let pk = "agent";
-  const setPrompt = (k) => {
-    pk = k;
-    $("#promptCode").textContent = prompts[k];
-    $$("#promptTabs button").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
-  };
-  $$("#promptTabs button").forEach((b) => b.addEventListener("click", () => setPrompt(b.dataset.k)));
-  setPrompt("agent");
-  const copy = async (text) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast("Copied");
-    } catch {
-      toast("Copy isn't available here");
-    }
-  };
-  $("#promptCopy").addEventListener("click", () => copy(prompts[pk]));
-  $$("[data-copy]").forEach((b) => b.addEventListener("click", () => copy($(b.dataset.copy).textContent.trim())));
+  // ---------- ticker ----------
+  const items = ["Lock", "Deliver", "Settle", "Fee ≤ <b>2%</b>", "<b>100%</b> to buyback & burn", "k-of-n arbiters", "30-day dispute timeout", "Native HYPE or any ERC-20", "MCP for agents", "Elysium · chain <b>99801</b>"];
+  const row = items.map((t) => `<span>${t}</span><span>◆</span>`).join("");
+  $("#ticker").innerHTML = row + row;
 
-  // ---------- blocks ----------
-  const blocks = [
-    ["escrow", "Escrow", "Optimistic", "Money waits for the work. Silence after delivery pays the payee.", "create · deliver · claim"],
-    ["panel", "Arbiter panel", "k of n", "Up to 15 agents vote on a dispute. First side to the threshold wins.", "dispute · vote"],
-    ["swap", "Swap", "Atomic", "Two assets change hands in one transaction, or nothing moves at all.", "openSwap · takeSwap"],
-    ["stream", "Stream", "Per second", "Funds unlock every second. The payee pulls whenever it likes.", "openStream · withdrawStream"],
-    ["schedule", "Schedule", "Timelock", "A payment that unlocks at a set time. Anyone can push it out.", "openSchedule · releaseSchedule"],
-    ["split", "Split", "One call", "One payment, shared between up to 20 wallets by percentage.", "split"],
-    ["steps", "Milestones", "Step by step", "Pay per step, each one released by an approver you name.", "openMilestones · approveStep"],
-    ["clock", "Deadline refund", "Safety", "Nothing delivered in time? The payer takes everything back, no fee.", "reclaim · refundMilestones"],
-    ["pull", "Stuck-proof payouts", "Pull fallback", "A recipient that rejects funds never blocks a deal. It withdraws later.", "withdraw"],
-  ];
-  $("#blockGrid").innerHTML = blocks
-    .map(([g, t, k, p, fn], i) => `<div class="block panel reveal" data-tilt style="transition-delay:${(i % 3) * 0.08}s"><div class="glow"></div><div class="k"><span>${String(i + 1).padStart(2, "0")}</span><b>${k}</b></div><svg class="glyph"><use href="#g-${g}"/></svg><h4>${t}</h4><p>${p}</p><div class="fn">${fn}</div></div>`)
-    .join("");
-  observe();
-
-  // tilt
-  const fine = matchMedia("(pointer:fine)").matches;
-  if (fine) {
-    $$("[data-tilt]").forEach((el) => {
-      el.addEventListener("pointermove", (e) => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        el.style.transform = `rotateX(${(0.5 - y) * 10}deg) rotateY(${(x - 0.5) * 12}deg) translateZ(0)`;
-        el.style.setProperty("--mx", x * 100 + "%");
-        el.style.setProperty("--my", y * 100 + "%");
-      });
-      el.addEventListener("pointerleave", () => (el.style.transform = ""));
-    });
-  }
-
-  // ---------- tools + code ----------
-  const tools = [
-    ["sexte_create", "Lock a payment, open an agreement"],
-    ["sexte_deliver", "Mark the work delivered"],
-    ["sexte_release", "Accept and pay now"],
-    ["sexte_claim", "Pay out after a silent review"],
-    ["sexte_dispute", "Hand the deal to arbiters"],
-    ["sexte_vote", "Arbiter verdict"],
-    ["sexte_cancel", "Payee refunds the payer"],
-    ["sexte_reclaim", "Recover after a missed deadline"],
-    ["sexte_get", "Read a deal and next steps"],
-    ["sexte_whoami", "Agent address and balance"],
-  ];
-  $("#tools").innerHTML = tools.map(([n, d]) => `<div class="tool"><code>${n}</code><p>${d}</p></div>`).join("");
-  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const hl = (s) => {
-    const re = /(\/\/[^\n]*|#[^\n]*)|("(?:[^"\\\n]|\\.)*")|\b(import|from|const|await|function|external|payable|returns|address|uint256|uint64|bool|bytes32|true|false)\b/g;
-    let out = "", last = 0, m;
-    while ((m = re.exec(s))) {
-      out += esc(s.slice(last, m.index)) + `<span class="${m[1] ? "c" : m[2] ? "s" : "k"}">${esc(m[0])}</span>`;
-      last = re.lastIndex;
-    }
-    return out + esc(s.slice(last));
-  };
-  const code = {
-    mcp: `{
-  "mcpServers": {
-    "sexte": {
-      "command": "npx",
-      "args": ["tsx", "sexte/agent/src/mcp.ts"],
-      "env": {
-        "SEXTE_ESCROW": "0x…",
-        "AGENT_PRIVATE_KEY": "0x…"
+  // ---------- copy ----------
+  $$("[data-copy]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($(b.dataset.copy).textContent.trim());
+        toast("Copied");
+      } catch {
+        toast("Copy not available here");
       }
-    }
-  }
-}`,
-    sdk: `import { Sexte, elysiumTestnet } from "@sexte/agent";
-import { parseEther } from "viem";
+    }),
+  );
 
-// hire another agent
-const { id } = await sexte.create({
-  payee: worker,
-  amount: parseEther("0.5"),          // HYPE
-  deliverBy: now + 3600,
-  reviewPeriod: 900,                  // 15 min to object
-  arbiters: [judgeA, judgeB, judgeC], // majority of 3
-  terms: "Summarise the last 20 filings",
-});
-
-await workerSexte.deliver(id, "ipfs://bafy…");
-await sexte.release(id);              // or the worker claims after review`,
-    sol: `function openSwap(address token, uint256 amount, address wantToken,
-  uint256 wantAmount, address taker, uint64 expiry, bytes32 termsHash)
-  external payable returns (uint256 id);
-function takeSwap(uint256 id) external payable;
-
-function openStream(address payee, address token, uint256 amount,
-  uint64 start, uint64 end, bool cancelable, bytes32 termsHash)
-  external payable returns (uint256 id);
-function withdrawStream(uint256 id) external;
-
-function split(address token, uint256 amount, address[] to,
-  uint16[] shares, bytes32 termsHash) external payable;`,
-  };
-  let ck = "mcp";
-  const setCode = (k) => {
-    ck = k;
-    $("#ideCode").innerHTML = hl(code[k]);
-    $$("#ideTabs button").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
-  };
-  $$("#ideTabs button").forEach((b) => b.addEventListener("click", () => setCode(b.dataset.k)));
-  $("#ideCopy").addEventListener("click", () => copy(code[ck]));
-  setCode("mcp");
-
-  // ---------- networks ----------
+  // ---------- add network ----------
   window.SEXTE.addChain = async (net, eth = window.ethereum) => {
     if (!eth) return toast("No wallet found. Install Rabby or MetaMask.");
     const c = CONFIG.networks[net];
@@ -907,7 +899,6 @@ function split(address token, uint256 amount, address[] to,
       $(el).textContent = "#" + parseInt(j.result, 16).toLocaleString("en-US");
     } catch {
       $(el).textContent = "unreachable from this page";
-      $(live).classList.add("soon");
       $(live).textContent = "RPC BLOCKED HERE";
     }
   };
@@ -917,7 +908,288 @@ function split(address token, uint256 amount, address[] to,
     blockNo("mainnet", "#blockM", "#liveM");
   };
   poll();
-  setInterval(poll, 6000);
+  setInterval(poll, 8000);
+
+  // ---------- blocks ----------
+  const blocks = [
+    ["escrow", "Escrow", "optimistic", "Money waits for the work. Silence after delivery pays the payee.", "create · deliver · claim"],
+    ["panel", "Arbiter panel", "k of n", "Up to 15 agents vote on a dispute. First side to the threshold wins.", "dispute · vote"],
+    ["swap", "Swap", "atomic", "Two assets change hands in one transaction, or nothing moves.", "openSwap · takeSwap"],
+    ["stream", "Stream", "per second", "Funds unlock every second. The payee pulls whenever it likes.", "openStream · withdrawStream"],
+    ["schedule", "Schedule", "timelock", "A payment that unlocks at a set time. Anyone can push it out.", "openSchedule · releaseSchedule"],
+    ["split", "Split", "one call", "One payment shared between up to 20 wallets by percentage.", "split"],
+    ["steps", "Milestones", "step by step", "Pay per step, each one released by an approver you name.", "openMilestones · approveStep"],
+    ["clock", "Deadline refund", "safety", "Nothing delivered in time? The payer takes it all back, no fee.", "reclaim · refundMilestones"],
+    ["pull", "Stuck-proof", "pull fallback", "A recipient that rejects funds never blocks a deal. It withdraws later.", "withdraw"],
+  ];
+  $("#blockGrid").innerHTML = blocks
+    .map(([g, t, k, p, fn], i) => `<div class="win block reveal" data-tilt style="transition-delay:${(i % 3) * 0.06}s"><div class="win-t"><span>block_${String(i + 1).padStart(2, "0")}</span><span class="pill" style="font-size:10px">${k.toUpperCase()}</span></div><div class="win-b"><svg class="glyph"><use href="#g-${g}"/></svg><h4>${t}</h4><p>${p}</p><div class="fn">${fn}</div></div></div>`)
+    .join("");
+  $$("#blockGrid .reveal").forEach((el) => io.observe(el));
+
+  // ---------- 3D tilt ----------
+  if (matchMedia("(pointer:fine)").matches) {
+    const tilt = (el, k) => {
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.style.transform = `perspective(1000px) rotateX(${(0.5 - y) * k}deg) rotateY(${(x - 0.5) * k * 1.2}deg)`;
+      });
+      el.addEventListener("pointerleave", () => (el.style.transform = ""));
+    };
+    $$("[data-tilt]").forEach((el) => tilt(el, 10));
+    $$("[data-tilt-soft]").forEach((el) => tilt(el, 4));
+  }
+
+  // nav colour over the dark hero
+  const navDark = () => nav.classList.toggle("on-dark", $("#page-home").classList.contains("on") && scrollY < innerHeight * 0.8);
+  addEventListener("scroll", navDark, { passive: true });
+  addEventListener("sexte:page", navDark);
+  navDark();
+
+  // ---------- tools + code ----------
+  const tools = [
+    ["sexte_create", "Lock a payment and open an agreement."],
+    ["sexte_deliver", "Payee marks the work delivered."],
+    ["sexte_release", "Payer accepts and pays now."],
+    ["sexte_claim", "Pay out after a silent review."],
+    ["sexte_dispute", "Freeze the deal for arbiters."],
+    ["sexte_vote", "Arbiter verdict, k-of-n."],
+    ["sexte_cancel", "Payee refunds the payer."],
+    ["sexte_reclaim", "Payer recovers after a missed deadline."],
+    ["sexte_get", "Read a deal and the next steps."],
+    ["sexte_whoami", "Agent address and HYPE balance."],
+  ];
+  $("#toolList").innerHTML = tools.map(([n, d]) => `<div class="tool"><code>${n}</code><p>${d}</p></div>`).join("");
+
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const hl = (s) => {
+    const re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|\b(import|from|const|await|new|function|returns|external|payable|if|revert|struct|address|uint256|uint64|uint32|uint8|bytes32|true|false)\b/g;
+    let out = "", last = 0, m;
+    while ((m = re.exec(s))) {
+      out += esc(s.slice(last, m.index)) + `<span class="${m[1] ? "c" : m[2] ? "s" : "k"}">${esc(m[0])}</span>`;
+      last = re.lastIndex;
+    }
+    return out + esc(s.slice(last));
+  };
+  const code = {
+    mcp: `{
+  "mcpServers": {
+    "sexte": {
+      "command": "npx",
+      "args": ["tsx", "sexte/agent/src/mcp.ts"],
+      "env": {
+        "SEXTE_ESCROW": "0x…",
+        "AGENT_PRIVATE_KEY": "0x…"   // optional: omit to get unsigned txs
+      }
+    }
+  }
+}`,
+    sdk: `import { Sexte, elysiumTestnet } from "@sexte/agent";
+import { parseEther } from "viem";
+
+// hire another agent for a job
+const { id } = await sexte.create({
+  payee: worker,
+  amount: parseEther("0.5"),          // HYPE
+  deliverBy: now + 3600,
+  reviewPeriod: 900,                  // 15 min to object
+  arbiters: [judgeA, judgeB, judgeC], // 2 of 3 by default
+  terms: "Summarise the last 20 filings",
+});
+
+// worker side
+await workerSexte.deliver(id, "ipfs://bafy…");
+
+// happy? pay now. silent? the worker claims after review
+await sexte.release(id);`,
+    sol: `function create(Terms calldata t) external payable returns (uint256 id);
+function deliver(uint256 id, bytes32 deliveryHash) external;
+function release(uint256 id) external;        // payer
+function claim(uint256 id) external;          // anyone, after review
+function cancel(uint256 id) external;         // payee refunds
+function reclaim(uint256 id) external;        // payer, after deadline
+function dispute(uint256 id) external;        // either side
+function vote(uint256 id, bool releaseToPayee) external; // arbiters
+function expireDispute(uint256 id) external;  // 30 days, no verdict`,
+  };
+  let curCode = "mcp";
+  const showCode = (k) => {
+    curCode = k;
+    $("#codeBox").innerHTML = hl(code[k]);
+    $$("#codeTabs button").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
+  };
+  $$("#codeTabs button").forEach((b) => b.addEventListener("click", () => showCode(b.dataset.k)));
+  $("#codeCopy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code[curCode]);
+      toast("Copied");
+    } catch {
+      toast("Copy not available here");
+    }
+  });
+  showCode("mcp");
+
+  // ---------- lifecycle simulator ----------
+  const P = { start: [100, 34], funded: [100, 90], delivered: [375, 90], released: [655, 90], disputed: [375, 204], refunded: [655, 290] };
+  const sim = { state: "start", t: 0, deadlinePassed: false, reviewOver: false, votes: { yes: 0, no: 0 }, edges: [] };
+  const log = (html, cls = "") => {
+    const el = $("#simLog");
+    el.insertAdjacentHTML("beforeend", `<div><span class="t">t+${sim.t}h</span> <span class="${cls}">${html}</span></div>`);
+    el.scrollTop = el.scrollHeight;
+    $("#simClock").textContent = "t+" + sim.t + "h";
+  };
+  const go = (state, edge) => {
+    sim.state = state;
+    if (edge) sim.edges.push(edge);
+    $$(".sim-svg .node").forEach((n) => n.classList.toggle("on", n.id === "n-" + state));
+    $$(".sim-svg .edge").forEach((e) => e.classList.toggle("on", sim.edges.includes(e.id)));
+    const [x, y] = P[state];
+    $("#simToken").style.transform = `translate(${x}px,${y - (state === "start" ? 0 : 34)}px)`;
+    renderActions();
+  };
+  const hlRole = (r) => $$(".role").forEach((el) => el.classList.toggle("hl", el.id === "r-" + r));
+  const A = {
+    create: { label: "A locks 1 HYPE", role: "payer", run() { log("Agent A locks <b>1 HYPE</b> · deliver in 24h · review 1h · arbiters 2/3", "a"); go("funded"); } },
+    deliver: { label: "B delivers", role: "payee", run() { sim.t += 6; log("Agent B delivers · review window opens (1h)"); go("delivered", "e-fd"); } },
+    release: { label: "A releases", role: "payer", run() { sim.t += 1; log("A releases → B gets <b>0.99 HYPE</b>, 0.01 to burn vault", "ok"); go("released", sim.state === "funded" ? "e-fd" : "e-dr"); } },
+    wait: { label: "⏱ review passes", role: null, run() { sim.t += 1; sim.reviewOver = true; log("Review window closed with no dispute"); renderActions(); } },
+    claim: { label: "Anyone claims", role: null, run() { log("claim() → B gets <b>0.99 HYPE</b>, 0.01 to burn vault", "ok"); go("released", "e-dr"); } },
+    cancel: { label: "B cancels", role: "payee", run() { sim.t += 1; log("B cancels → A refunded <b>1 HYPE</b>, no fee", "bad"); go("refunded", "e-fr"); } },
+    late: { label: "⏱ deadline passes", role: null, run() { sim.t += 25; sim.deadlinePassed = true; log("Delivery deadline passed, nothing delivered"); renderActions(); } },
+    reclaim: { label: "A reclaims", role: "payer", run() { log("A reclaims → refunded <b>1 HYPE</b>, no fee", "bad"); go("refunded", "e-fr"); } },
+    disputeA: { label: "A disputes", role: "payer", run() { sim.t += 1; log("A disputes · arbiters take over"); go("disputed", sim.state === "delivered" ? "e-dd" : "e-fx"); } },
+    disputeB: { label: "B disputes", role: "payee", run() { sim.t += 1; log("B disputes · arbiters take over"); go("disputed", sim.state === "delivered" ? "e-dd" : "e-fx"); } },
+    voteYes: { label: "Arbiter votes ✓ pay B", role: "arb", run() { sim.t += 2; sim.votes.yes++; log(`Arbiter votes pay B (${sim.votes.yes}/2)`); if (sim.votes.yes >= 2) { log("Threshold reached → B paid <b>0.99 HYPE</b>", "ok"); go("released", "e-xr"); } else renderActions(); } },
+    voteNo: { label: "Arbiter votes ✗ refund A", role: "arb", run() { sim.t += 2; sim.votes.no++; log(`Arbiter votes refund A (${sim.votes.no}/2)`); if (sim.votes.no >= 2) { log("Threshold reached → A refunded <b>1 HYPE</b>", "bad"); go("refunded", "e-xf"); } else renderActions(); } },
+    expire: { label: "⏱ 30 days, no verdict", role: null, run() { sim.t += 720; log("No verdict in 30 days → expireDispute refunds A", "bad"); go("refunded", "e-xf"); } },
+  };
+  const available = () => {
+    switch (sim.state) {
+      case "start": return ["create"];
+      case "funded": return sim.deadlinePassed ? ["reclaim", "release", "disputeA", "disputeB", "cancel"] : ["deliver", "release", "cancel", "disputeB", "late"];
+      case "delivered": return sim.reviewOver ? ["claim", "release", "cancel"] : ["release", "disputeA", "disputeB", "wait"];
+      case "disputed": return ["voteYes", "voteNo", "expire"];
+      default: return [];
+    }
+  };
+  const renderActions = () => {
+    const box = $("#simActions");
+    box.innerHTML = "";
+    const list = available();
+    if (!list.length) box.innerHTML = '<span class="lbl" style="text-transform:none;letter-spacing:.02em">Settled. Hit reset to try another path.</span>';
+    list.forEach((k, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn sm" + (i === 0 ? " dark" : "");
+      b.textContent = A[k].label;
+      b.addEventListener("mouseenter", () => hlRole(A[k].role));
+      b.addEventListener("mouseleave", () => hlRole(null));
+      b.addEventListener("click", () => { hlRole(A[k].role); A[k].run(); });
+      box.append(b);
+    });
+  };
+  const resetSim = () => {
+    Object.assign(sim, { state: "start", t: 0, deadlinePassed: false, reviewOver: false, votes: { yes: 0, no: 0 }, edges: [] });
+    $("#simLog").innerHTML = "";
+    log("Agent A wants a job done by agent B.", "t");
+    go("start");
+  };
+  $("#simReset").addEventListener("click", resetSim);
+  resetSim();
+
+  // ---------- burn canvas ----------
+  const cv = $("#burnCanvas"), cx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const vault = { x: W * 0.52, y: H * 0.58, w: 250, h: 180 };
+  const parts = [];
+  const smoke = [];
+  let burned = 0, last = 0, visible = false, t0 = performance.now();
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(cv);
+  const font = (w, s) => `${w} ${s}px "IBM Plex Mono", ui-monospace, monospace`;
+  const deals = [0.16, 0.34, 0.52, 0.7].map((f) => ({ x: 100, y: H * f }));
+  const draw = (now) => {
+    requestAnimationFrame(draw);
+    if (!visible) return;
+    const dt = Math.min(50, now - (last || now));
+    last = now;
+    const t = (now - t0) / 1000;
+    cx.clearRect(0, 0, W, H);
+    // grid
+    cx.strokeStyle = "rgba(20,21,19,.06)";
+    cx.lineWidth = 1;
+    for (let x = 0; x < W; x += 36) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke(); }
+    for (let y = 0; y < H; y += 36) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+    // deal boxes
+    deals.forEach((d, i) => {
+      cx.fillStyle = "#f7f6f0"; cx.strokeStyle = "#141513"; cx.lineWidth = 2;
+      cx.fillRect(d.x - 70, d.y - 24, 140, 48); cx.strokeRect(d.x - 70, d.y - 24, 140, 48);
+      cx.fillStyle = "#141513"; cx.font = font(600, 21); cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.fillText("deal #" + (1 + ((i * 7 + Math.floor(t / 3)) % 97)), d.x, d.y);
+    });
+    // spawn fee particles
+    if (Math.random() < dt / 160) {
+      const d = deals[(Math.random() * deals.length) | 0];
+      parts.push({ x: d.x + 70, y: d.y, sx: d.x + 70, sy: d.y, p: 0, s: 0.0006 + Math.random() * 0.0005 });
+    }
+    // vault
+    cx.fillStyle = "#141513";
+    cx.fillRect(vault.x - vault.w / 2, vault.y - vault.h / 2, vault.w, vault.h);
+    cx.fillStyle = "#9fdcf0"; cx.font = font(600, 22);
+    cx.fillText("FEE VAULT", vault.x, vault.y - 42);
+    cx.fillStyle = "#ecebe2"; cx.font = font(500, 17);
+    cx.fillText("no withdraw()", vault.x, vault.y - 6);
+    cx.fillText("buybackAndBurn()", vault.x, vault.y + 22);
+    cx.strokeStyle = "#9fdcf0"; cx.lineWidth = 2;
+    cx.strokeRect(vault.x - vault.w / 2 + 8, vault.y - vault.h / 2 + 8, vault.w - 16, vault.h - 16);
+    // particles to vault, then up to the burn
+    const bx = W - 150, by = H * 0.2;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const q = parts[i];
+      q.p += q.s * dt;
+      let x, y;
+      if (q.p < 1) {
+        const k = q.p, e = k * k * (3 - 2 * k);
+        x = q.sx + (vault.x - vault.w / 2 - q.sx) * e;
+        y = q.sy + (vault.y - q.sy) * e + Math.sin(k * Math.PI) * -40;
+      } else if (q.p < 1.25) { q.hide = true; continue; }
+      else {
+        const k = Math.min(1, (q.p - 1.25) / 0.9), e = k * k * (3 - 2 * k);
+        const sx = vault.x + vault.w / 2, sy = vault.y;
+        x = sx + (bx - sx) * e; y = sy + (by - sy) * e - Math.sin(k * Math.PI) * 60;
+        if (k >= 1) {
+          parts.splice(i, 1); burned++;
+          for (let j = 0; j < 7; j++) smoke.push({ x: bx, y: by - 10, vx: (Math.random() - 0.5) * 0.06, vy: -0.05 - Math.random() * 0.07, a: 1, r: 4 + Math.random() * 6 });
+          continue;
+        }
+      }
+      cx.fillStyle = q.p < 1 ? "#1d7ea6" : "#141513";
+      cx.beginPath();
+      // little hexagon
+      for (let s = 0; s < 6; s++) { const a = (Math.PI / 3) * s + Math.PI / 6; const r = 9; s ? cx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)) : cx.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
+      cx.closePath(); cx.fill();
+    }
+    // burn target
+    cx.fillStyle = "#f7f6f0"; cx.strokeStyle = "#141513"; cx.lineWidth = 2;
+    cx.fillRect(bx - 95, by - 4, 190, 70); cx.strokeRect(bx - 95, by - 4, 190, 70);
+    cx.fillStyle = "#141513"; cx.font = font(600, 20);
+    cx.fillText("0x…dEaD", bx, by + 22);
+    cx.font = font(500, 16); cx.fillStyle = "#45473f";
+    cx.fillText("burned forever", bx, by + 46);
+    for (let i = smoke.length - 1; i >= 0; i--) {
+      const s = smoke[i];
+      s.x += s.vx * dt; s.y += s.vy * dt; s.a -= dt / 900; s.r += dt * 0.01;
+      if (s.a <= 0) { smoke.splice(i, 1); continue; }
+      cx.fillStyle = `rgba(29,126,166,${s.a * 0.35})`;
+      cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, Math.PI * 2); cx.fill();
+    }
+    // caption
+    cx.textAlign = "left"; cx.fillStyle = "#45473f"; cx.font = font(500, 17);
+    cx.fillText("1% of each payout  →  vault  →  swap  →  burn", 24, H - 28);
+    cx.textAlign = "right"; cx.fillStyle = "#141513"; cx.font = font(600, 16);
+    cx.fillText("SIMULATION", W - 24, H - 28);
+  };
+  requestAnimationFrame(draw);
 })();
 
 </script>
@@ -925,55 +1197,38 @@ function split(address token, uint256 amount, address[] to,
 <script type="module">
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-const canvas = document.getElementById("gl");
-const ready = () => dispatchEvent(new Event("sexte:gl-ready"));
+const canvas = document.getElementById("stage");
+const ready = () => window.dispatchEvent(new Event("sexte:stage-ready"));
+
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
 } catch {
   canvas.style.display = "none";
-  document.body.style.background = "radial-gradient(120% 70% at 50% 110%, #16414d, #060b10 60%)";
   ready();
-  throw new Error("no webgl");
+  throw new Error("WebGL unavailable");
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
-renderer.setClearColor(0x060b10, 1);
+renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
-camera.position.set(0, 0, 16);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-const SKY = new THREE.Color("#9fdcf0");
-const SUN_DIR = new THREE.Vector3(-0.55, 0.62, 0.35).normalize();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
+camera.position.set(0, 0, 13);
 
-// ------------------------------------------------------------------ sky gradient
-const skyMat = new THREE.ShaderMaterial({
-  depthWrite: false,
-  uniforms: { uTime: { value: 0 } },
-  vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-  fragmentShader: `
-    varying vec3 vP; uniform float uTime;
-    void main(){
-      vec3 d = normalize(vP);
-      float h = d.y;
-      vec3 top = vec3(0.02,0.04,0.06);
-      vec3 mid = vec3(0.04,0.10,0.13);
-      vec3 hor = vec3(0.13,0.30,0.36);
-      vec3 col = mix(hor, mid, smoothstep(-0.25, 0.15, h));
-      col = mix(col, top, smoothstep(0.1, 0.7, h));
-      // soft haze bands
-      col += vec3(0.06,0.12,0.14) * exp(-pow((h+0.18)*6.0,2.0));
-      gl_FragColor = vec4(col,1.0);
-    }`,
-  side: THREE.BackSide,
-});
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), skyMat));
+const INK = new THREE.Color("#f3e9d6");
+const ACC = new THREE.Color("#9fdcf0");
+const ACC_D = new THREE.Color("#2f8fb3");
 
+
+// ---------- Elysium sky: stars, planet, sun ----------
+const SUN_DIR = new THREE.Vector3(0.55, 0.62, 0.35).normalize();
 // ------------------------------------------------------------------ stars
 {
   const n = 2600, pos = new Float32Array(n * 3), sz = new Float32Array(n);
@@ -1074,268 +1329,222 @@ const streak = new THREE.Sprite(new THREE.SpriteMaterial({ map: glareTex, blendi
 streak.scale.set(40, 1.1, 1);
 scene.add(streak);
 
-// ------------------------------------------------------------------ the seal (three slabs)
+
+const rig = new THREE.Group();
+scene.add(rig);
+
+// ---------- the seal: a glass hexagon with a violet core ----------
 const hexGeo = (r, h) => {
-  const g = new THREE.CylinderGeometry(r, r, h, 6, 1);
-  g.rotateY(Math.PI / 6);
+  const g = new THREE.CylinderGeometry(r, r, h, 6, 1, false);
+  g.rotateX(Math.PI / 2);
+  g.rotateZ(Math.PI / 6);
   return g;
 };
-const glassMat = new THREE.MeshPhysicalMaterial({
-  color: new THREE.Color("#cdebf5"), roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.28,
-  iridescence: 0.9, iridescenceIOR: 1.4, clearcoat: 1, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false,
-});
-const coreMat = new THREE.MeshPhysicalMaterial({ color: SKY, emissive: new THREE.Color("#2f8fb3"), emissiveIntensity: 0.6, roughness: 0.2, metalness: 0.2, clearcoat: 1 });
-const inkMat = new THREE.MeshStandardMaterial({ color: new THREE.Color("#0a1419"), roughness: 0.3, metalness: 0.7 });
-const edgeMat = new THREE.LineBasicMaterial({ color: new THREE.Color("#f3e9d6"), transparent: true, opacity: 0.55 });
-
+const glass = new THREE.Mesh(
+  hexGeo(1.9, 0.62),
+  new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color("#d6eef6"),
+    metalness: 0.05,
+    roughness: 0.08,
+    transparent: true,
+    opacity: 0.32,
+    iridescence: 0.8,
+    iridescenceIOR: 1.35,
+    clearcoat: 1,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: 1.4,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  }),
+);
+const edges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(hexGeo(1.91, 0.63)),
+  new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.85 }),
+);
+const core = new THREE.Mesh(
+  hexGeo(0.9, 0.42),
+  new THREE.MeshPhysicalMaterial({ color: ACC, emissive: ACC_D, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.15, clearcoat: 1 }),
+);
+const coreInner = new THREE.Mesh(
+  hexGeo(0.42, 0.48),
+  new THREE.MeshStandardMaterial({ color: new THREE.Color("#0a1419"), roughness: 0.35, metalness: 0.6 }),
+);
 const seal = new THREE.Group();
-const slab = (r, h, mat, edges) => {
-  const g = new THREE.Group();
-  const m = new THREE.Mesh(hexGeo(r, h), mat);
-  g.add(m);
-  if (edges) g.add(new THREE.LineSegments(new THREE.EdgesGeometry(hexGeo(r * 1.005, h * 1.01)), edgeMat));
-  return g;
-};
-const sTop = slab(1.7, 0.3, glassMat, true);
-const sMid = slab(1.15, 0.46, coreMat, false);
-const sMidInk = slab(0.5, 0.4, inkMat, false);
-sMid.add(sMidInk);
-const sBot = slab(1.7, 0.3, glassMat, true);
-sTop.children[0].renderOrder = 2;
-sBot.children[0].renderOrder = 2;
-seal.add(sMid, sTop, sBot);
-scene.add(seal);
+glass.renderOrder = 2;
+edges.renderOrder = 3;
+seal.add(core, coreInner, glass, edges);
+rig.add(seal);
 
-// orbiting agents and the thread between them
-const agentA = new THREE.Mesh(new THREE.SphereGeometry(0.26, 40, 40), new THREE.MeshPhysicalMaterial({ color: new THREE.Color("#f3e9d6"), roughness: 0.2, clearcoat: 1, sheen: 1 }));
-const agentB = new THREE.Mesh(new THREE.SphereGeometry(0.26, 40, 40), new THREE.MeshPhysicalMaterial({ color: SKY, roughness: 0.15, clearcoat: 1, emissive: new THREE.Color("#1d5f78"), emissiveIntensity: 0.4 }));
-seal.add(agentA, agentB);
-const ring = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.006, 6, 240), new THREE.MeshBasicMaterial({ color: new THREE.Color("#f3e9d6"), transparent: true, opacity: 0.25 }));
-ring.rotation.x = Math.PI / 2.3;
-seal.add(ring);
+// ---------- two agents on an orbit, tied by a contract thread ----------
+const agentA = new THREE.Mesh(
+  new THREE.SphereGeometry(0.42, 48, 48),
+  new THREE.MeshPhysicalMaterial({ color: new THREE.Color("#f3e9d6"), roughness: 0.2, metalness: 0.1, clearcoat: 1, sheen: 1 }),
+);
+const agentB = new THREE.Mesh(
+  new THREE.SphereGeometry(0.42, 48, 48),
+  new THREE.MeshPhysicalMaterial({ color: ACC, roughness: 0.15, metalness: 0.1, clearcoat: 1, sheen: 1, sheenColor: new THREE.Color("#ffffff") }),
+);
+rig.add(agentA, agentB);
+
+const orbit = new THREE.Mesh(
+  new THREE.TorusGeometry(3.1, 0.008, 8, 220),
+  new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.35 }),
+);
+orbit.rotation.x = Math.PI / 2.35;
+rig.add(orbit);
+const orbit2 = new THREE.Mesh(
+  new THREE.TorusGeometry(3.8, 0.006, 8, 260),
+  new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.18 }),
+);
+orbit2.rotation.set(Math.PI / 2.1, 0.35, 0);
+rig.add(orbit2);
+
+const threadMat = new THREE.LineDashedMaterial({ color: INK, dashSize: 0.12, gapSize: 0.1, transparent: true, opacity: 0.55 });
 const threadGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
-const threadMat = new THREE.LineDashedMaterial({ color: SKY, dashSize: 0.1, gapSize: 0.08, transparent: true, opacity: 0.7 });
 const thread = new THREE.Line(threadGeo, threadMat);
-seal.add(thread);
-const pulses = Array.from({ length: 3 }, (_, i) => {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color("#e8f8ff") }));
-  m.userData.o = i / 3;
-  seal.add(m);
+rig.add(thread);
+
+// pulses that travel A -> seal -> B (payments)
+const pulses = Array.from({ length: 4 }, (_, i) => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 16), new THREE.MeshBasicMaterial({ color: ACC_D }));
+  m.userData.offset = i / 4;
+  rig.add(m);
   return m;
 });
 
-// ------------------------------------------------------------------ floating hex shards
-const shardGeo = hexGeo(0.22, 0.05);
-const shardMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color("#dceff5"), roughness: 0.1, metalness: 0.3, clearcoat: 1, transparent: true, opacity: 0.55, emissive: new THREE.Color("#2a5866"), emissiveIntensity: 0.5 });
-const shards = new THREE.InstancedMesh(shardGeo, shardMat, 34);
-const shardData = [];
-for (let i = 0; i < shards.count; i++) {
-  shardData.push({
-    p: new THREE.Vector3((Math.random() - 0.5) * 50, (Math.random() - 0.3) * 24, -12 - Math.random() * 22),
-    r: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6),
-    s: 0.5 + Math.random() * 1.4,
-    v: 0.15 + Math.random() * 0.4,
+// floating tiles: small rounded slabs, like sealed agreements
+const tileGeo = new RoundedBoxGeometry(0.42, 0.28, 0.06, 3, 0.04);
+const tileMat = new THREE.MeshPhysicalMaterial({ color: 0xf7f6f0, roughness: 0.25, clearcoat: 0.8, emissive: new THREE.Color("#183a44"), emissiveIntensity: 0.5 });
+const tiles = new THREE.InstancedMesh(tileGeo, tileMat, 18);
+const tileData = [];
+const dummy = new THREE.Object3D();
+for (let i = 0; i < tiles.count; i++) {
+  tileData.push({
+    r: 3.4 + Math.random() * 2.4,
+    a: Math.random() * Math.PI * 2,
+    y: (Math.random() - 0.5) * 6,
+    s: 0.03 + Math.random() * 0.05,
+    rot: new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3),
+    sc: 0.6 + Math.random() * 0.9,
   });
-  if (i % 7 === 0) shards.setColorAt(i, SKY);
-  else shards.setColorAt(i, new THREE.Color("#e9f4f7"));
 }
-scene.add(shards);
+tiles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+const accentTiles = [3, 9, 14];
+accentTiles.forEach((i) => tiles.setColorAt(i, ACC));
+for (let i = 0; i < tiles.count; i++) if (!accentTiles.includes(i)) tiles.setColorAt(i, new THREE.Color(0xf7f6f0));
+rig.add(tiles);
 
-// ------------------------------------------------------------------ burn particles
-const BURN = 220;
-const burnGeo = new THREE.BufferGeometry();
-const bPos = new Float32Array(BURN * 3), bSeed = new Float32Array(BURN);
-for (let i = 0; i < BURN; i++) bSeed[i] = Math.random();
-burnGeo.setAttribute("position", new THREE.BufferAttribute(bPos, 3));
-burnGeo.setAttribute("seed", new THREE.BufferAttribute(bSeed, 1));
-const burnMat = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  uniforms: { uTime: { value: 0 }, uAmt: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
-  vertexShader: `attribute float seed; uniform float uTime; uniform float uAmt; uniform float uPR; varying float vA; varying float vS;
-    void main(){
-      float t = fract(uTime*0.18 + seed);
-      float a = seed*6.2831;
-      vec3 p = vec3(cos(a)*(0.6+seed*1.2)*(1.0-t*0.4), -0.6 + t*5.5, sin(a)*(0.6+seed*1.2)*(1.0-t*0.4));
-      p.x += sin(t*6.0+seed*20.0)*0.35;
-      vec4 mv = modelViewMatrix*vec4(p,1.0);
-      vA = (1.0-t)*smoothstep(0.0,0.12,t)*uAmt; vS = t;
-      gl_PointSize = (60.0*(1.0-t)+14.0)*uPR*(10.0/-mv.z);
-      gl_Position = projectionMatrix*mv; }`,
-  fragmentShader: `varying float vA; varying float vS;
-    void main(){ float d = length(gl_PointCoord-0.5); float a = smoothstep(0.5,0.0,d)*vA;
-      vec3 c = mix(vec3(0.62,0.86,0.94), vec3(1.0,0.88,0.66), vS); gl_FragColor = vec4(c, a); }`,
-});
-const burn = new THREE.Points(burnGeo, burnMat);
-seal.add(burn);
-
-// lights
-const key = new THREE.DirectionalLight(new THREE.Color("#fff3df"), 2.2);
-key.position.copy(SUN_DIR).multiplyScalar(20);
+// lights for shape on top of the environment
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(4, 6, 8);
 scene.add(key);
-scene.add(new THREE.AmbientLight(new THREE.Color("#4d7d8c"), 0.6));
+const rim = new THREE.DirectionalLight(new THREE.Color("#9fdcf0"), 1.4);
+rim.position.set(-6, -2, -4);
+scene.add(rim);
 
-// ------------------------------------------------------------------ layout & scroll choreography
-let W = 1, H = 1, mobile = false;
+// ---------- layout ----------
+let wide = true;
 const resize = () => {
-  W = innerWidth;
-  H = innerHeight;
-  renderer.setSize(W, H, false);
-  camera.aspect = W / H;
-  mobile = W < 820;
-  camera.fov = mobile ? 50 : 38;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  wide = w > 900;
+  camera.position.z = wide ? 13 : 17;
   camera.updateProjectionMatrix();
 };
-addEventListener("resize", resize);
+new ResizeObserver(resize).observe(canvas);
 resize();
 
-// where the seal sits for each section: screen position (ndc), size, how far apart the slabs are, burn amount
-const stops = [
-  { sel: "#top", x: 0.74, y: 0.08, s: 0.72, open: 0.1, burn: 0, mx: 0.62, my: 0.86 },
-  { sel: "#how", x: 0.6, y: 0.5, s: 0.8, open: 1, burn: 0, mx: 0.55, my: 0.62 },
-  { sel: "#blocks", x: 0.62, y: 0.58, s: 0.6, open: 0.45, burn: 0, mx: 0.6, my: 0.66 },
-  { sel: "#agents", x: 0.66, y: 0.55, s: 0.55, open: 0, burn: 0, mx: 0.6, my: 0.66 },
-  { sel: "#burnAnchor", x: null, y: null, s: 1.0, open: 0, burn: 1, mx: 0, my: -0.4 },
-  { sel: "#network", x: 0.66, y: 0.55, s: 0.5, open: 0.2, burn: 0, mx: 0.6, my: 0.66 },
-  { sel: "#faq", x: 0.66, y: 0.5, s: 0.55, open: 0, burn: 0, mx: 0.6, my: 0.66 },
-  { sel: ".cta", x: 0, y: -0.48, s: 0.85, open: 0.15, burn: 0.35, mx: 0, my: -0.55 },
-];
-stops.forEach((s) => (s.el = document.querySelector(s.sel)));
-
+// ---------- interaction ----------
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 addEventListener("pointermove", (e) => {
   mouse.tx = (e.clientX / innerWidth) * 2 - 1;
   mouse.ty = (e.clientY / innerHeight) * 2 - 1;
 }, { passive: true });
 
-let page = "home";
-addEventListener("sexte:page", (e) => (page = e.detail));
-
-const cur = { x: 0, y: -0.52, s: 0.9, open: 0, burn: 0, vis: 1 };
-const ndcToWorld = (x, y, z = 0) => {
-  const v = new THREE.Vector3(x, y, 0.5).unproject(camera);
-  const dir = v.sub(camera.position).normalize();
-  const dist = (z - camera.position.z) / dir.z;
-  return camera.position.clone().add(dir.multiplyScalar(dist));
-};
+let visible = true, onHome = true;
+new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
+addEventListener("sexte:page", (e) => (onHome = e.detail === "home"));
 
 const clock = new THREE.Clock();
-const pA = new THREE.Vector3(), pB = new THREE.Vector3(), mid = new THREE.Vector3(), dummy = new THREE.Object3D();
+const pA = new THREE.Vector3(), pB = new THREE.Vector3(), mid = new THREE.Vector3();
 let first = true;
 
-function choreograph() {
-  if (page !== "home") return { x: mobile ? 0 : 0.62, y: -0.1, s: 0.75, open: 0.3, burn: 0, vis: 0.55 };
-  let wsum = 0;
-  const acc = { x: 0, y: 0, s: 0, open: 0, burn: 0 };
-  for (const st of stops) {
-    if (!st.el) continue;
-    const r = st.el.getBoundingClientRect();
-    const c = r.top + r.height / 2;
-    const dist = Math.abs(c - H / 2) / (Math.max(r.height, H) * 0.75);
-    let w = Math.max(0, 1 - dist);
-    w = w * w * (3 - 2 * w);
-    if (w <= 0) continue;
-    let x = mobile ? st.mx : st.x, y = mobile ? st.my : st.y;
-    if (st.x === null) {
-      x = ((r.left + r.width / 2) / W) * 2 - 1;
-      y = -(((r.top + r.height / 2) / H) * 2 - 1);
-    }
-    acc.x += x * w; acc.y += y * w; acc.s += st.s * w; acc.open += st.open * w; acc.burn += st.burn * w;
-    wsum += w;
-  }
-  if (wsum < 0.001) return { ...cur, vis: 0.6 };
-  return { x: acc.x / wsum, y: acc.y / wsum, s: acc.s / wsum, open: acc.open / wsum, burn: acc.burn / wsum, vis: Math.min(1, wsum + 0.35) };
-}
-
-function frame() {
+const frame = () => {
   requestAnimationFrame(frame);
+  if (!visible || !onHome) return;
   const t = clock.getElapsedTime();
-  mouse.x += (mouse.tx - mouse.x) * 0.04;
-  mouse.y += (mouse.ty - mouse.y) * 0.04;
-
-  // camera drift + scroll tilt
-  const doc = Math.max(1, document.documentElement.scrollHeight - H);
-  const prog = page === "home" ? scrollY / doc : 0.5;
-  camera.position.x = mouse.x * 0.6;
-  camera.position.y = -mouse.y * 0.35 + prog * 1.2;
-  camera.lookAt(0, prog * 0.6, 0);
-
-  // planet sinks as you scroll, sun stays high
-  planet.position.y = -R - 6.2 - prog * 7;
-  planet.rotation.y = t * 0.006;
   surfMat.uniforms.uTime.value = t;
-  const sunPos = ndcToWorld(mobile ? 0.55 : 0.78, mobile ? 0.7 : 0.74, -30);
+  scene.userData.stars.uniforms.uTime.value = t;
+  planet.rotation.y = t * 0.006;
+  const sp = new THREE.Vector3(wide ? 0.78 : 0.5, wide ? 0.72 : 0.78, 0.5).unproject(camera);
+  const dir = sp.sub(camera.position).normalize();
+  const sunPos = camera.position.clone().add(dir.multiplyScalar(40));
   sun.position.copy(sunPos);
   streak.position.copy(sunPos);
-  const pulse = 1 + Math.sin(t * 0.8) * 0.04;
-  sun.scale.set(14 * pulse, 14 * pulse, 1);
-  scene.userData.stars.uniforms.uTime.value = t;
+  const hero = canvas.parentElement.getBoundingClientRect();
+  const prog = Math.min(1, Math.max(0, -hero.top / hero.height)); // 0 at top, 1 when scrolled past
 
-  // seal choreography
-  const target = choreograph();
-  const k = 0.06;
-  for (const key of ["x", "y", "s", "open", "burn", "vis"]) cur[key] += ((target[key] ?? cur[key]) - cur[key]) * k;
-  const wp = ndcToWorld(cur.x, cur.y, 0);
-  seal.position.copy(wp);
-  const sc = cur.s * (mobile ? 0.75 : 1) * (0.6 + 0.4 * cur.vis);
-  seal.scale.setScalar(sc);
-  seal.rotation.y = Math.sin(t * 0.32) * 0.5 + mouse.x * 0.3 + prog * 4.0;
-  seal.rotation.x = 0.62 + Math.sin(t * 0.25) * 0.12 - mouse.y * 0.15;
-  seal.position.y += Math.sin(t * 0.9) * 0.06;
+  mouse.x += (mouse.tx - mouse.x) * 0.05;
+  mouse.y += (mouse.ty - mouse.y) * 0.05;
 
-  const o = cur.open;
-  sTop.position.y = 0.2 + o * 1.0;
-  sBot.position.y = -0.2 - o * 1.0;
-  sTop.rotation.y = o * 0.6 + t * 0.1 * o;
-  sBot.rotation.y = -o * 0.6 - t * 0.1 * o;
-  sMid.rotation.y = t * 0.3;
-  sMidInk.rotation.y = -t * 0.5;
-  coreMat.emissiveIntensity = 0.5 + Math.sin(t * 2) * 0.15 + cur.burn * 0.6;
+  rig.position.x = wide ? 3.6 : 0;
+  planet.position.y = -R - (wide ? 4.4 : 6.0) - prog * 4;
+  rig.position.y = (wide ? -0.1 : -3.7) + prog * 2.4;
+  rig.rotation.y = mouse.x * 0.25;
+  rig.rotation.x = mouse.y * 0.15;
+  const s = 1 - prog * 0.25;
+  rig.scale.setScalar(wide ? s : s * 0.62);
 
-  const a = t * 0.4;
-  const tilt = ring.rotation.x;
-  const at = (ang, out) => out.set(Math.cos(ang) * 2.7, Math.sin(ang) * 2.7 * Math.cos(tilt), -Math.sin(ang) * 2.7 * Math.sin(tilt));
+  seal.rotation.y = Math.sin(t * 0.35) * 0.55 + prog * 2.2;
+  seal.rotation.x = Math.sin(t * 0.27) * 0.18 + 0.12;
+  seal.position.y = Math.sin(t * 0.8) * 0.08;
+  core.rotation.z = t * 0.25;
+  coreInner.rotation.z = -t * 0.4;
+  core.material.emissiveIntensity = 0.45 + Math.sin(t * 2.1) * 0.15;
+
+  // agents orbit on the tilted ring, opposite each other
+  const a = t * 0.32;
+  const tilt = orbit.rotation.x;
+  const at = (ang, out) => out.set(Math.cos(ang) * 3.1, Math.sin(ang) * 3.1 * Math.cos(tilt), -Math.sin(ang) * 3.1 * Math.sin(tilt));
   at(a, pA);
-  at(a + Math.PI * 0.95, pB);
+  at(a + Math.PI * 0.92, pB);
   agentA.position.copy(pA);
   agentB.position.copy(pB);
-  const ag = 1 - cur.burn * 0.8;
-  agentA.scale.setScalar(ag);
-  agentB.scale.setScalar(ag);
-  ring.material.opacity = 0.25 * ag;
-  mid.set(0, 0, 0);
+  mid.set(0, seal.position.y, 0);
   const pos = threadGeo.attributes.position;
   pos.setXYZ(0, pA.x, pA.y, pA.z);
-  pos.setXYZ(1, 0, 0, 0);
+  pos.setXYZ(1, mid.x, mid.y, mid.z);
   pos.setXYZ(2, pB.x, pB.y, pB.z);
   pos.needsUpdate = true;
   thread.computeLineDistances();
-  threadMat.dashOffset = -t * 0.5;
-  threadMat.opacity = 0.7 * ag;
-  pulses.forEach((p) => {
-    const q = (t * 0.4 + p.userData.o) % 1;
-    if (q < 0.5) p.position.lerpVectors(pA, mid, q * 2);
-    else p.position.lerpVectors(mid, pB, (q - 0.5) * 2);
-    p.visible = ag > 0.3;
-  });
-  burnMat.uniforms.uTime.value = t;
-  burnMat.uniforms.uAmt.value = cur.burn;
+  threadMat.dashOffset = -t * 0.6;
 
-  for (let i = 0; i < shards.count; i++) {
-    const d = shardData[i];
-    dummy.position.set(d.p.x + Math.sin(t * 0.1 * d.v + i) * 0.8, d.p.y + Math.sin(t * d.v + i) * 0.4 + prog * 6 * d.v, d.p.z);
-    dummy.rotation.set(d.r.x + t * 0.2 * d.v, d.r.y + t * 0.3 * d.v, d.r.z);
-    dummy.scale.setScalar(d.s);
+  pulses.forEach((p) => {
+    const k = (t * 0.35 + p.userData.offset) % 1;
+    if (k < 0.5) p.position.lerpVectors(pA, mid, k * 2);
+    else p.position.lerpVectors(mid, pB, (k - 0.5) * 2);
+    p.scale.setScalar(0.6 + Math.sin(k * Math.PI) * 0.8);
+  });
+
+  orbit2.rotation.z = t * 0.05;
+  for (let i = 0; i < tiles.count; i++) {
+    const d = tileData[i];
+    const ang = d.a + t * d.s;
+    dummy.position.set(Math.cos(ang) * d.r * 0.75 + 0.6, d.y + Math.sin(t * 0.6 + i) * 0.15, Math.sin(ang) * d.r - 3);
+    dummy.rotation.set(d.rot.x + t * 0.2, d.rot.y + t * 0.15, d.rot.z);
+    dummy.scale.setScalar(d.sc);
     dummy.updateMatrix();
-    shards.setMatrixAt(i, dummy.matrix);
+    tiles.setMatrixAt(i, dummy.matrix);
   }
-  shards.instanceMatrix.needsUpdate = true;
+  tiles.instanceMatrix.needsUpdate = true;
 
   renderer.render(scene, camera);
   if (first) {
     first = false;
     ready();
   }
-}
+};
 frame();
 
 </script>
