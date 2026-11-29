@@ -1310,7 +1310,7 @@ const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(a || "");
 const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
 
 let viem = null;
-const loadViem = async () => (viem ||= await import("https://esm.sh/viem@2.21.55"));
+const loadViem = async () => (viem ||= await import("https://cdn.jsdelivr.net/npm/viem@2.21.55/+esm"));
 
 const chain = {
   id: CONFIG.chain.id,
