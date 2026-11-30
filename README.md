@@ -154,4 +154,25 @@ MIT
 
 ## Site
 
-`site/index.html` is the whole website in one file: landing with the 3D scene, docs (`#docs`) and the app (`#app`). The app connects a wallet, deploys the contracts if the network has none yet, opens every block and acts on any deal by id. After deploying, paste the addresses into `CONFIG.deployments` at the top of the main script so every visitor uses them. Host it on any static host (Vercel, Netlify, GitHub Pages).
+`site/index.html` is the whole website in one file: landing with the 3D scene, docs (`#docs`) and the app (`#app`). The app connects any injected wallet (Phantom, MetaMask, Rabby, Coinbase, OKX, Rainbow, Trust, Backpack… through EIP-6963), adds the Elysium network, deploys the contracts if the network has none yet, opens every block and acts on any deal by id.
+
+Its sources live in `web/`; `python3 web/build.py` rebuilds `web/index.html`, then copy it to `site/index.html`.
+
+Edit the `CONFIG` object at the top of the main script:
+
+- `deployments`: paste the addresses after deploying (the app prints them) so every visitor uses them.
+- `ca`: paste the token contract address at launch; it appears in the hero and the footer with a copy button.
+- `links.x`: your X profile.
+
+### Put it live on Vercel
+
+1. Push this repo to GitHub.
+2. On vercel.com: Add New → Project → import the repo.
+3. Root Directory: `site`. Framework preset: Other. No build command, no output directory.
+4. Deploy. Then Settings → Domains → add your domain and set the DNS records Vercel shows at your registrar (usually an `A` record `@ → 76.76.21.21` and a `CNAME` `www → cname.vercel-dns.com`).
+
+Any other static host works the same way: serve the `site` folder.
+
+## Brand
+
+`brand/` holds the logo (SVG and PNG in sky, cream, black and white), the X profile picture and banners.
