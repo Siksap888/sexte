@@ -70,24 +70,7 @@ window.SEXTE = { CONFIG };
   }
   showAddr();
 
-  // ---------- loader ----------
-  let pct = 0;
-  const bootTick = setInterval(() => {
-    pct = Math.min(96, pct + 7 + Math.random() * 12);
-    $("#bootFill").style.width = pct + "%";
-    $("#bootPct").textContent = Math.round(pct) + "%";
-  }, 90);
-  const finishBoot = () => {
-    clearInterval(bootTick);
-    $("#bootFill").style.width = "100%";
-    $("#bootPct").textContent = "100%";
-    setTimeout(() => {
-      $("#boot").classList.add("done");
-      document.body.classList.add("ready");
-    }, 220);
-  };
-  window.addEventListener("sexte:stage-ready", finishBoot, { once: true });
-  setTimeout(finishBoot, 2600); // never block on the 3D scene
+  requestAnimationFrame(() => document.body.classList.add("ready"));
 
   // ---------- routing ----------
   const route = () => {
