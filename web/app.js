@@ -41,14 +41,14 @@ addEventListener("eip6963:announceProvider", (e) => {
 });
 dispatchEvent(new Event("eip6963:requestProvider"));
 const KNOWN = [
-  { rdns: "app.phantom", name: "Phantom", url: "https://phantom.com/download", c: "#ab9ff2", deep: (u) => `https://phantom.app/ul/browse/${encodeURIComponent(u)}?ref=${encodeURIComponent(u)}` },
-  { rdns: "io.metamask", name: "MetaMask", url: "https://metamask.io/download/", c: "#f6851b", deep: (u) => `https://metamask.app.link/dapp/${u.replace(/^https?:\/\//, "")}` },
-  { rdns: "io.rabby", name: "Rabby", url: "https://rabby.io/", c: "#7084ff" },
-  { rdns: "com.coinbase.wallet", name: "Coinbase Wallet", url: "https://www.coinbase.com/wallet/downloads", c: "#0052ff", deep: (u) => `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(u)}` },
-  { rdns: "com.okex.wallet", name: "OKX Wallet", url: "https://www.okx.com/web3", c: "#e8e8e8" },
-  { rdns: "me.rainbow", name: "Rainbow", url: "https://rainbow.me/download", c: "#ff8a3d" },
-  { rdns: "com.trustwallet.app", name: "Trust Wallet", url: "https://trustwallet.com/download", c: "#3375bb", deep: (u) => `https://link.trustwallet.com/open_url?coin_id=60&url=${encodeURIComponent(u)}` },
-  { rdns: "app.backpack", name: "Backpack", url: "https://backpack.app/download", c: "#e33e3f" },
+  { rdns: "app.phantom", name: "Phantom", url: "https://phantom.com/download", d: "phantom.com", c: "#ab9ff2", deep: (u) => `https://phantom.app/ul/browse/${encodeURIComponent(u)}?ref=${encodeURIComponent(u)}` },
+  { rdns: "io.metamask", name: "MetaMask", url: "https://metamask.io/download/", d: "metamask.io", c: "#f6851b", deep: (u) => `https://metamask.app.link/dapp/${u.replace(/^https?:\/\//, "")}` },
+  { rdns: "io.rabby", name: "Rabby", url: "https://rabby.io/", d: "rabby.io", c: "#7084ff" },
+  { rdns: "com.coinbase.wallet", name: "Coinbase Wallet", url: "https://www.coinbase.com/wallet/downloads", d: "wallet.coinbase.com", c: "#0052ff", deep: (u) => `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(u)}` },
+  { rdns: "com.okex.wallet", name: "OKX Wallet", url: "https://www.okx.com/web3", d: "okx.com", c: "#e8e8e8" },
+  { rdns: "me.rainbow", name: "Rainbow", url: "https://rainbow.me/download", d: "rainbow.me", c: "#ff8a3d" },
+  { rdns: "com.trustwallet.app", name: "Trust Wallet", url: "https://trustwallet.com/download", d: "trustwallet.com", c: "#3375bb", deep: (u) => `https://link.trustwallet.com/open_url?coin_id=60&url=${encodeURIComponent(u)}` },
+  { rdns: "app.backpack", name: "Backpack", url: "https://backpack.app/download", d: "backpack.app", c: "#e33e3f" },
 ];
 const LS = "sexte.wallet";
 const isMobile = () => matchMedia("(pointer:coarse)").matches && !providers.length && !window.ethereum;
@@ -78,7 +78,14 @@ function modal() {
   addEventListener("keydown", (e) => e.key === "Escape" && closeModal());
   return m;
 }
-const ico = (src, name, c) => src ? `<img src="${esc(src)}" alt="">` : `<i style="--c:${c || "var(--acc)"}">${esc(name[0])}</i>`;
+const mono = (name, c) => `<i style="--c:${c || "var(--acc)"}">${esc(name[0])}</i>`;
+const ico = (src, name, c) => (src ? `<span class="wm-ic" data-n="${esc(name[0])}" data-c="${c || ""}"><img src="${esc(src)}" alt=""></span>` : mono(name, c));
+// a logo that fails to load falls back to the monogram
+addEventListener("error", (e) => {
+  const box = e.target?.parentNode;
+  if (e.target?.tagName === "IMG" && box?.classList?.contains("wm-ic")) box.outerHTML = mono(box.dataset.n, box.dataset.c);
+}, true);
+const favicon = (d) => `https://www.google.com/s2/favicons?domain=${d}&sz=128`;
 function renderWallets() {
   const m = document.getElementById("wModal");
   if (!m) return;
@@ -89,7 +96,7 @@ function renderWallets() {
   const here = location.href;
   m.querySelector("#wmMore").innerHTML = KNOWN.filter((k) => !have.has(k.rdns)).map((k) => {
     const href = isMobile() && k.deep ? k.deep(here) : k.url;
-    return `<a class="wm-w" href="${esc(href)}" target="_blank" rel="noopener">${ico(null, k.name, k.c)}<span>${esc(k.name)}</span><em>${isMobile() && k.deep ? "open app" : "install"} ↗</em></a>`;
+    return `<a class="wm-w" href="${esc(href)}" target="_blank" rel="noopener">${ico(k.d ? favicon(k.d) : null, k.name, k.c)}<span>${esc(k.name)}</span><em>${isMobile() && k.deep ? "open app" : "install"} ↗</em></a>`;
   }).join("");
   const acct = m.querySelector(".wm-acct");
   acct.hidden = !S.account;
