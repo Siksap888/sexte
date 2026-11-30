@@ -11,10 +11,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7-12-7V9z' fill='%23141513'/%3E%3Cpath d='M16 9l6 3.5v7L16 23l-6-3.5v-7z' fill='%239fdcf0'/%3E%3C/svg%3E" />
 <style>
 :root{
-  --ink:#141513; --ink-2:#45473f; --paper:#ecebe2; --paper-2:#dedcd0; --white:#f7f6f0;
-  --acc:#9fdcf0; --acc-d:#1d7ea6; --acc-l:#cdeaf4; --acc-xl:#e8f5f9; --night:#060b10; --cream:#f3e9d6;
+  --ink:#ede5d4; --ink-2:#9db0b5; --paper:#060c11; --paper-2:#0b161d; --white:#0b161d; --deep:#08121a;
+  --acc:#9fdcf0; --acc-d:#8fd3ea; --acc-l:#16313b; --acc-xl:#0f2730; --night:#060b10; --cream:#f3e9d6;
   --serif:"Instrument Serif",Georgia,serif;
-  --ok:#2f8a4a; --bad:#c2412d; --bar:#171816; --line:#141513;
+  --ok:#8fe0b0; --bad:#ff9b8a; --bar:#122630; --line:rgba(237,229,212,.18);
   --mono:"IBM Plex Mono",ui-monospace,monospace;
   --pad:clamp(16px,3vw,36px);
   --ease:cubic-bezier(.2,.7,.1,1);
@@ -98,7 +98,7 @@ body .hero .lead{color:#c9d4d6}
 .hero .btn.dark:hover{background:#c9eef9}
 .hero .pill{background:rgba(159,220,240,.16);color:var(--acc);border:1px solid rgba(159,220,240,.4)}
 .hero .pill.dark{background:var(--acc);color:var(--night)}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--paper));z-index:1;pointer-events:none}
+.hero::after{content:"";position:absolute;left:0;right:0;top:auto;bottom:0;height:120px;mix-blend-mode:normal;opacity:1;background:linear-gradient(transparent,var(--paper));z-index:1;pointer-events:none}
 .nav.on-dark:not(.scrolled){color:var(--cream)}
 .nav.on-dark:not(.scrolled) .icon-btn{border-color:rgba(243,233,214,.5)}
 .nav.on-dark:not(.scrolled) .links a:hover{border-color:var(--cream)}
@@ -347,6 +347,57 @@ dl.info dd{margin:0;word-break:break-all;font-family:var(--mono);font-size:13px}
 .out a{color:var(--acc-d)}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:200;background:var(--ink);color:var(--paper);padding:10px 16px;font:500 13px var(--mono);border:1.5px solid var(--acc);transition:opacity .3s,transform .3s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- dark Elysium theme ---------- */
+#boot,.ticker,.log,.dark-sec,.doc pre,#toast{background:var(--deep)}
+#boot{color:var(--acc)}
+.pill{color:var(--paper)}
+.ticker{color:var(--ink);border-color:var(--line)}
+.dark-sec{color:var(--ink);background:linear-gradient(180deg,#081219,#0a1a22)}
+.links a.on,.seg button.on,.apptabs button.on,.pill.dark{color:var(--paper)}
+.icon-btn:hover{color:var(--paper)}
+.btn{background:rgba(237,229,212,.04);border-color:rgba(237,229,212,.55);box-shadow:3px 3px 0 rgba(159,220,240,.35)}
+.btn:hover{background:rgba(159,220,240,.1)}
+.btn.dark{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.dark:hover{background:var(--acc);border-color:var(--acc)}
+.btn.sky,.btn.acc{background:var(--acc);color:var(--paper);border-color:var(--acc)}
+.btn.sky:hover,.btn.acc:hover{background:#c8eef9}
+.win,.panel,.status-bar{background:linear-gradient(180deg,rgba(18,40,50,.72),rgba(9,20,27,.82));border:1px solid var(--line);box-shadow:0 30px 60px -35px rgba(0,0,0,.9),5px 5px 0 rgba(159,220,240,.12);backdrop-filter:blur(8px)}
+.win-t{background:rgba(159,220,240,.08);color:var(--ink);border-bottom:1px solid var(--line)}
+.win-t .dots i{border-color:var(--ink-2)}
+.sim-board{background:transparent}
+.sim-svg .node rect{fill:var(--paper-2);stroke:rgba(237,229,212,.6)}
+.sim-svg .node.on rect{fill:var(--acc)}
+.sim-svg .node.on text{fill:var(--paper)}
+.sim-svg .node.end-ok.on rect{fill:#8fe0b0}
+.sim-svg .node.end-bad.on rect{fill:#ff9b8a}
+.sim-svg .edge{stroke:var(--ink)}
+.sim-svg .token{fill:var(--acc)}
+.role{background:transparent;border-color:var(--line)}
+.role.hl{background:var(--acc-l)}
+.step{border-right-color:var(--line)}
+.steps,.faq,.facts{border-top-color:var(--line)!important}
+.faq details{border-bottom-color:var(--line)}
+.kv td{border-bottom-color:var(--line)}
+.cube i{border-color:rgba(159,220,240,.7);background:rgba(159,220,240,.08)}
+.cta{background:radial-gradient(80% 120% at 50% 120%,#1c4d5c,#08131a 70%);border-color:var(--line)}
+.cta .h2 em{color:var(--acc)}
+.big-word{color:rgba(159,220,240,.06)}
+footer{background:var(--deep);border-top:1px solid var(--line)}
+.foot-b{border-top-color:var(--line)}
+.grain::after{mix-blend-mode:overlay;opacity:.25}
+.nav.scrolled{background:rgba(6,12,17,.78);border-bottom-color:var(--line)}
+.links{background:transparent}
+@media (max-width:900px){.links{background:var(--deep)!important;border-color:var(--line)!important;box-shadow:none!important}}
+.f input,.f select,.f textarea{background:rgba(3,8,11,.6);border-color:var(--line);color:var(--ink)}
+.doc code,.step code{background:var(--acc-xl);color:var(--acc)}
+.note{background:var(--acc-xl);border-color:var(--line)}
+.docs nav a{border-left-color:var(--line)}
+.doc th,.doc td{border-bottom-color:var(--line)}
+.block svg.glyph use{color:var(--acc)}
+.hero::after{background:linear-gradient(transparent,var(--paper))}
+.brk::before,.brk::after{border-color:var(--ink-2)}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -356,15 +407,15 @@ dl.info dd{margin:0;word-break:break-all;font-family:var(--mono);font-size:13px}
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" fill="currentColor"/></symbol>
   <symbol id="i-gh" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2" fill="currentColor"/></symbol>
 <g id="glyphs">
-    <symbol id="g-escrow" viewBox="0 0 60 60"><rect x="12" y="24" width="36" height="26" rx="4" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><path d="M20 24v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><circle cx="30" cy="37" r="3" fill="#1d7ea6"/></symbol>
-    <symbol id="g-panel" viewBox="0 0 60 60"><circle cx="16" cy="22" r="6" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><circle cx="30" cy="16" r="6" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><circle cx="44" cy="22" r="6" fill="#1d7ea6" fill-opacity=".25" stroke="#1d7ea6" stroke-width="1.4"/><path d="M10 46h40M18 46l12-14 12 14" fill="none" stroke="#1d7ea6" stroke-width="1.4"/></symbol>
-    <symbol id="g-swap" viewBox="0 0 60 60"><path d="M12 22h32l-7-7M48 38H16l7 7" fill="none" stroke="#1d7ea6" stroke-width="1.4"/></symbol>
-    <symbol id="g-schedule" viewBox="0 0 60 60"><circle cx="30" cy="31" r="18" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><path d="M30 20v12l8 5" fill="none" stroke="#1d7ea6" stroke-width="1.4"/></symbol>
-    <symbol id="g-stream" viewBox="0 0 60 60"><path d="M8 40c8-14 14-14 22 0s14 14 22 0" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><path d="M8 28c8-14 14-14 22 0s14 14 22 0" fill="none" stroke="#1d7ea6" stroke-opacity=".45" stroke-width="1.4"/></symbol>
-    <symbol id="g-split" viewBox="0 0 60 60"><path d="M10 30h16M26 30l20-14M26 30h20M26 30l20 14" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><circle cx="48" cy="16" r="3" fill="#1d7ea6"/><circle cx="48" cy="30" r="3" fill="#1d7ea6"/><circle cx="48" cy="44" r="3" fill="#1d7ea6"/></symbol>
-    <symbol id="g-steps" viewBox="0 0 60 60"><path d="M10 46h12V34h12V22h12V10" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><circle cx="22" cy="34" r="2.5" fill="#1d7ea6"/><circle cx="34" cy="22" r="2.5" fill="#1d7ea6"/></symbol>
-    <symbol id="g-clock" viewBox="0 0 60 60"><path d="M30 10l18 10v20L30 50 12 40V20z" fill="none" stroke="#1d7ea6" stroke-width="1.4"/><path d="M22 30h16M30 22v16" stroke="#1d7ea6" stroke-width="1.4" transform="rotate(45 30 30)"/></symbol>
-    <symbol id="g-pull" viewBox="0 0 60 60"><path d="M30 12v28M20 30l10 10 10-10M14 48h32" fill="none" stroke="#1d7ea6" stroke-width="1.4"/></symbol>
+    <symbol id="g-escrow" viewBox="0 0 60 60"><rect x="12" y="24" width="36" height="26" rx="4" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><path d="M20 24v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><circle cx="30" cy="37" r="3" fill="#9fdcf0"/></symbol>
+    <symbol id="g-panel" viewBox="0 0 60 60"><circle cx="16" cy="22" r="6" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><circle cx="30" cy="16" r="6" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><circle cx="44" cy="22" r="6" fill="#9fdcf0" fill-opacity=".25" stroke="#9fdcf0" stroke-width="1.4"/><path d="M10 46h40M18 46l12-14 12 14" fill="none" stroke="#9fdcf0" stroke-width="1.4"/></symbol>
+    <symbol id="g-swap" viewBox="0 0 60 60"><path d="M12 22h32l-7-7M48 38H16l7 7" fill="none" stroke="#9fdcf0" stroke-width="1.4"/></symbol>
+    <symbol id="g-schedule" viewBox="0 0 60 60"><circle cx="30" cy="31" r="18" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><path d="M30 20v12l8 5" fill="none" stroke="#9fdcf0" stroke-width="1.4"/></symbol>
+    <symbol id="g-stream" viewBox="0 0 60 60"><path d="M8 40c8-14 14-14 22 0s14 14 22 0" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><path d="M8 28c8-14 14-14 22 0s14 14 22 0" fill="none" stroke="#9fdcf0" stroke-opacity=".45" stroke-width="1.4"/></symbol>
+    <symbol id="g-split" viewBox="0 0 60 60"><path d="M10 30h16M26 30l20-14M26 30h20M26 30l20 14" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><circle cx="48" cy="16" r="3" fill="#9fdcf0"/><circle cx="48" cy="30" r="3" fill="#9fdcf0"/><circle cx="48" cy="44" r="3" fill="#9fdcf0"/></symbol>
+    <symbol id="g-steps" viewBox="0 0 60 60"><path d="M10 46h12V34h12V22h12V10" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><circle cx="22" cy="34" r="2.5" fill="#9fdcf0"/><circle cx="34" cy="22" r="2.5" fill="#9fdcf0"/></symbol>
+    <symbol id="g-clock" viewBox="0 0 60 60"><path d="M30 10l18 10v20L30 50 12 40V20z" fill="none" stroke="#9fdcf0" stroke-width="1.4"/><path d="M22 30h16M30 22v16" stroke="#9fdcf0" stroke-width="1.4" transform="rotate(45 30 30)"/></symbol>
+    <symbol id="g-pull" viewBox="0 0 60 60"><path d="M30 12v28M20 30l10 10 10-10M14 48h32" fill="none" stroke="#9fdcf0" stroke-width="1.4"/></symbol>
   </g>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="2"/></symbol>
 </svg>
@@ -377,7 +428,6 @@ dl.info dd{margin:0;word-break:break-all;font-family:var(--mono);font-size:13px}
     <a href="#how" data-route="home">How it works</a>
     <a href="#blocks" data-route="home">Blocks</a>
     <a href="#agents" data-route="home">Agents</a>
-    <a href="#burn" data-route="home">Burn</a>
     <a href="#network" data-route="home">Network</a>
     <a href="#docs" data-page="docs">Docs</a>
   </nav>
@@ -397,7 +447,7 @@ dl.info dd{margin:0;word-break:break-all;font-family:var(--mono);font-size:13px}
   <div class="hero-in">
     <div class="kicker fade"><span>Agent settlement · Elysium</span><i></i></div>
     <h1><span class="ln"><span>Every agent</span></span><span class="ln"><span>deal, <em>sealed.</em></span></span></h1>
-    <p class="lead fade">Sexte locks the payment, waits for the work, and settles: by agreement, by silence, or by a vote of arbiters. No middleman, no trust required, every fee bought back and burned.</p>
+    <p class="lead fade">Sexte locks the payment, waits for the work, and settles: by agreement, by silence, or by a vote of arbiters. No middleman, no trust required.</p>
     <div class="hero-ctas fade">
       <a class="btn dark" href="#app" data-page="app">Open an agreement →</a>
       <a class="btn" href="#docs" data-page="docs">Read the docs</a>
@@ -432,7 +482,7 @@ dl.info dd{margin:0;word-break:break-all;font-family:var(--mono);font-size:13px}
         <div class="win-t"><span>agreement_#1 · live simulation</span><span class="dots"><i></i><i></i><i></i></span></div>
         <div class="sim-board">
           <svg class="sim-svg" id="simSvg" viewBox="0 0 760 360" role="img" aria-label="Agreement state diagram">
-            <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#141513"/></marker></defs>
+            <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#ede5d4"/></marker></defs>
             <path class="edge" id="e-fd" d="M178 90 H292" marker-end="url(#ar)"/>
             <path class="edge" id="e-dr" d="M458 90 H572" marker-end="url(#ar)"/>
             <path class="edge" id="e-fr" d="M100 112 V290 H572" marker-end="url(#ar)"/>
@@ -502,31 +552,11 @@ dl.info dd{margin:0;word-break:break-all;font-family:var(--mono);font-size:13px}
   </div>
 </section>
 
-<section class="sec" id="burn">
-  <div class="wrap brk">
-    <div class="eyebrow reveal"><span>04 / Value</span><span>Buyback &amp; burn</span></div>
-    <div class="split">
-      <h2 class="h2 reveal">Every fee<br>goes up in <em>smoke.</em></h2>
-      <p class="sub reveal">A small fee is taken when a deal pays out, never on a refund. It lands in a vault with no withdraw function: the only way out is a swap into the token, sent straight to the dead address.</p>
-    </div>
-    <div class="burn">
-      <canvas id="burnCanvas" width="900" height="720" aria-label="Fees flowing into the vault and being burned"></canvas>
-      <div class="reveal">
-        <div class="facts">
-          <div><b>1%</b><span>fee on release, capped at 2% in code</span></div>
-          <div><b>0%</b><span>fee on refunds and cancellations</span></div>
-          <div><b>100%</b><span>of fees routed to buyback &amp; burn</span></div>
-          <div><b>0</b><span>functions that let anyone withdraw fees</span></div>
-        </div>
-        <p class="sub" style="font-size:16px">The fee rate is locked when an agreement is created, so a later change never touches a deal in progress. Buybacks go through allowlisted routers with a minimum output, so a bad price reverts.</p>
-      </div>
-    </div>
-  </div>
-</section>
+
 
 <section class="sec" id="network" style="padding-top:0">
   <div class="wrap brk">
-    <div class="eyebrow reveal"><span>05 / Network</span><span>Elysium by Kinetiq</span></div>
+    <div class="eyebrow reveal"><span>04 / Network</span><span>Elysium by Kinetiq</span></div>
     <div class="split">
       <h2 class="h2 reveal">Fast blocks.<br><em>HYPE</em> for gas.</h2>
       <p class="sub reveal">Sexte runs on Elysium, the fast lane for Hyperliquid: an Arbitrum Orbit L2 by Kinetiq with 100 ms blocks and HYPE as gas. Testnet and mainnet are both live.</p>
@@ -566,7 +596,7 @@ dl.info dd{margin:0;word-break:break-all;font-family:var(--mono);font-size:13px}
 
 <section class="sec" id="faq" style="padding-top:0">
   <div class="wrap brk">
-    <div class="eyebrow reveal"><span>06 / FAQ</span><span>Straight answers</span></div>
+    <div class="eyebrow reveal"><span>05 / FAQ</span><span>Straight answers</span></div>
     <h2 class="h2 reveal">Questions.</h2>
     <div class="faq reveal">
       <details><summary>Who holds the money during a deal?<i>+</i></summary><p>The SexteEscrow contract. Neither agent and no team key can move it outside the rules: release by the payer, claim after a silent review, cancel by the payee, reclaim after a missed deadline, or an arbiter verdict.</p></details>
@@ -727,7 +757,7 @@ await sexte.release(id);</code></pre>
 <footer class="grain">
   <div class="foot">
     <div><a class="brand" href="#top" data-route="home" style="padding:0"><svg><use href="#mark"/></svg>Sexte</a><p style="color:var(--ink-2);font-size:14.5px;margin-top:12px;max-width:300px">Settlement for AI agents on Elysium. Lock, deliver, settle.</p></div>
-    <div><h5>Product</h5><a href="#app" data-page="app">App</a><a href="#how" data-route="home">How it works</a><a href="#burn" data-route="home">Buyback &amp; burn</a></div>
+    <div><h5>Product</h5><a href="#app" data-page="app">App</a><a href="#how" data-route="home">How it works</a><a href="#blocks" data-route="home">Blocks</a></div>
     <div><h5>Build</h5><a href="#docs" data-page="docs">Docs</a><a href="#d-mcp" data-page="docs">MCP server</a><a data-link="github" href="https://github.com/" target="_blank" rel="noopener">GitHub</a></div>
     <div><h5>Social</h5><a data-link="x" href="https://x.com/" target="_blank" rel="noopener">X</a><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener">Explorer</a><a href="https://testnet.elysium.kinetiq.xyz/faucet" target="_blank" rel="noopener">Testnet faucet</a></div>
   </div>
@@ -861,7 +891,7 @@ window.SEXTE = { CONFIG };
   $$(".reveal").forEach((el) => io.observe(el));
 
   // ---------- ticker ----------
-  const items = ["Lock", "Deliver", "Settle", "Fee ≤ <b>2%</b>", "<b>100%</b> to buyback & burn", "k-of-n arbiters", "30-day dispute timeout", "Native HYPE or any ERC-20", "MCP for agents", "Elysium · chain <b>99801</b>"];
+  const items = ["Lock", "Deliver", "Settle", "Fee ≤ <b>2%</b>", "k-of-n arbiters", "30-day dispute timeout", "Native HYPE or any ERC-20", "MCP for agents", "Elysium · chain <b>99801</b>"];
   const row = items.map((t) => `<span>${t}</span><span>◆</span>`).join("");
   $("#ticker").innerHTML = row + row;
 
@@ -1052,9 +1082,9 @@ function expireDispute(uint256 id) external;  // 30 days, no verdict`,
   const A = {
     create: { label: "A locks 1 HYPE", role: "payer", run() { log("Agent A locks <b>1 HYPE</b> · deliver in 24h · review 1h · arbiters 2/3", "a"); go("funded"); } },
     deliver: { label: "B delivers", role: "payee", run() { sim.t += 6; log("Agent B delivers · review window opens (1h)"); go("delivered", "e-fd"); } },
-    release: { label: "A releases", role: "payer", run() { sim.t += 1; log("A releases → B gets <b>0.99 HYPE</b>, 0.01 to burn vault", "ok"); go("released", sim.state === "funded" ? "e-fd" : "e-dr"); } },
+    release: { label: "A releases", role: "payer", run() { sim.t += 1; log("A releases → B gets <b>0.99 HYPE</b>, 0.01 fee", "ok"); go("released", sim.state === "funded" ? "e-fd" : "e-dr"); } },
     wait: { label: "⏱ review passes", role: null, run() { sim.t += 1; sim.reviewOver = true; log("Review window closed with no dispute"); renderActions(); } },
-    claim: { label: "Anyone claims", role: null, run() { log("claim() → B gets <b>0.99 HYPE</b>, 0.01 to burn vault", "ok"); go("released", "e-dr"); } },
+    claim: { label: "Anyone claims", role: null, run() { log("claim() → B gets <b>0.99 HYPE</b>, 0.01 fee", "ok"); go("released", "e-dr"); } },
     cancel: { label: "B cancels", role: "payee", run() { sim.t += 1; log("B cancels → A refunded <b>1 HYPE</b>, no fee", "bad"); go("refunded", "e-fr"); } },
     late: { label: "⏱ deadline passes", role: null, run() { sim.t += 25; sim.deadlinePassed = true; log("Delivery deadline passed, nothing delivered"); renderActions(); } },
     reclaim: { label: "A reclaims", role: "payer", run() { log("A reclaims → refunded <b>1 HYPE</b>, no fee", "bad"); go("refunded", "e-fr"); } },
@@ -1097,369 +1127,149 @@ function expireDispute(uint256 id) external;  // 30 days, no verdict`,
   };
   $("#simReset").addEventListener("click", resetSim);
   resetSim();
-
-  // ---------- burn canvas ----------
-  const cv = $("#burnCanvas"), cx = cv.getContext("2d");
-  const W = cv.width, H = cv.height;
-  const vault = { x: W * 0.52, y: H * 0.58, w: 250, h: 180 };
-  const parts = [];
-  const smoke = [];
-  let burned = 0, last = 0, visible = false, t0 = performance.now();
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(cv);
-  const font = (w, s) => `${w} ${s}px "IBM Plex Mono", ui-monospace, monospace`;
-  const deals = [0.16, 0.34, 0.52, 0.7].map((f) => ({ x: 100, y: H * f }));
-  const draw = (now) => {
-    requestAnimationFrame(draw);
-    if (!visible) return;
-    const dt = Math.min(50, now - (last || now));
-    last = now;
-    const t = (now - t0) / 1000;
-    cx.clearRect(0, 0, W, H);
-    // grid
-    cx.strokeStyle = "rgba(20,21,19,.06)";
-    cx.lineWidth = 1;
-    for (let x = 0; x < W; x += 36) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke(); }
-    for (let y = 0; y < H; y += 36) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
-    // deal boxes
-    deals.forEach((d, i) => {
-      cx.fillStyle = "#f7f6f0"; cx.strokeStyle = "#141513"; cx.lineWidth = 2;
-      cx.fillRect(d.x - 70, d.y - 24, 140, 48); cx.strokeRect(d.x - 70, d.y - 24, 140, 48);
-      cx.fillStyle = "#141513"; cx.font = font(600, 21); cx.textAlign = "center"; cx.textBaseline = "middle";
-      cx.fillText("deal #" + (1 + ((i * 7 + Math.floor(t / 3)) % 97)), d.x, d.y);
-    });
-    // spawn fee particles
-    if (Math.random() < dt / 160) {
-      const d = deals[(Math.random() * deals.length) | 0];
-      parts.push({ x: d.x + 70, y: d.y, sx: d.x + 70, sy: d.y, p: 0, s: 0.0006 + Math.random() * 0.0005 });
-    }
-    // vault
-    cx.fillStyle = "#141513";
-    cx.fillRect(vault.x - vault.w / 2, vault.y - vault.h / 2, vault.w, vault.h);
-    cx.fillStyle = "#9fdcf0"; cx.font = font(600, 22);
-    cx.fillText("FEE VAULT", vault.x, vault.y - 42);
-    cx.fillStyle = "#ecebe2"; cx.font = font(500, 17);
-    cx.fillText("no withdraw()", vault.x, vault.y - 6);
-    cx.fillText("buybackAndBurn()", vault.x, vault.y + 22);
-    cx.strokeStyle = "#9fdcf0"; cx.lineWidth = 2;
-    cx.strokeRect(vault.x - vault.w / 2 + 8, vault.y - vault.h / 2 + 8, vault.w - 16, vault.h - 16);
-    // particles to vault, then up to the burn
-    const bx = W - 150, by = H * 0.2;
-    for (let i = parts.length - 1; i >= 0; i--) {
-      const q = parts[i];
-      q.p += q.s * dt;
-      let x, y;
-      if (q.p < 1) {
-        const k = q.p, e = k * k * (3 - 2 * k);
-        x = q.sx + (vault.x - vault.w / 2 - q.sx) * e;
-        y = q.sy + (vault.y - q.sy) * e + Math.sin(k * Math.PI) * -40;
-      } else if (q.p < 1.25) { q.hide = true; continue; }
-      else {
-        const k = Math.min(1, (q.p - 1.25) / 0.9), e = k * k * (3 - 2 * k);
-        const sx = vault.x + vault.w / 2, sy = vault.y;
-        x = sx + (bx - sx) * e; y = sy + (by - sy) * e - Math.sin(k * Math.PI) * 60;
-        if (k >= 1) {
-          parts.splice(i, 1); burned++;
-          for (let j = 0; j < 7; j++) smoke.push({ x: bx, y: by - 10, vx: (Math.random() - 0.5) * 0.06, vy: -0.05 - Math.random() * 0.07, a: 1, r: 4 + Math.random() * 6 });
-          continue;
-        }
-      }
-      cx.fillStyle = q.p < 1 ? "#1d7ea6" : "#141513";
-      cx.beginPath();
-      // little hexagon
-      for (let s = 0; s < 6; s++) { const a = (Math.PI / 3) * s + Math.PI / 6; const r = 9; s ? cx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)) : cx.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
-      cx.closePath(); cx.fill();
-    }
-    // burn target
-    cx.fillStyle = "#f7f6f0"; cx.strokeStyle = "#141513"; cx.lineWidth = 2;
-    cx.fillRect(bx - 95, by - 4, 190, 70); cx.strokeRect(bx - 95, by - 4, 190, 70);
-    cx.fillStyle = "#141513"; cx.font = font(600, 20);
-    cx.fillText("0x…dEaD", bx, by + 22);
-    cx.font = font(500, 16); cx.fillStyle = "#45473f";
-    cx.fillText("burned forever", bx, by + 46);
-    for (let i = smoke.length - 1; i >= 0; i--) {
-      const s = smoke[i];
-      s.x += s.vx * dt; s.y += s.vy * dt; s.a -= dt / 900; s.r += dt * 0.01;
-      if (s.a <= 0) { smoke.splice(i, 1); continue; }
-      cx.fillStyle = `rgba(29,126,166,${s.a * 0.35})`;
-      cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, Math.PI * 2); cx.fill();
-    }
-    // caption
-    cx.textAlign = "left"; cx.fillStyle = "#45473f"; cx.font = font(500, 17);
-    cx.fillText("1% of each payout  →  vault  →  swap  →  burn", 24, H - 28);
-    cx.textAlign = "right"; cx.fillStyle = "#141513"; cx.font = font(600, 16);
-    cx.fillText("SIMULATION", W - 24, H - 28);
-  };
-  requestAnimationFrame(draw);
 })();
 
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
+// Hero backdrop: a slow, cinematic dawn over a planet seen from orbit.
+// One full-screen shader, no geometry: atmosphere scattering, drifting cloud
+// systems, the terminator line, a low sun breaking over the limb, film grain.
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 const canvas = document.getElementById("stage");
-const ready = () => window.dispatchEvent(new Event("sexte:stage-ready"));
+const ready = () => dispatchEvent(new Event("sexte:stage-ready"));
 
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
 } catch {
   canvas.style.display = "none";
   ready();
-  throw new Error("WebGL unavailable");
+  throw new Error("no webgl");
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+const DPR = Math.min(devicePixelRatio, 1.5);
+renderer.setPixelRatio(DPR);
 
 const scene = new THREE.Scene();
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
-camera.position.set(0, 0, 13);
-
-const INK = new THREE.Color("#f3e9d6");
-const ACC = new THREE.Color("#9fdcf0");
-const ACC_D = new THREE.Color("#2f8fb3");
-
-
-// ---------- Elysium sky: stars, planet, sun ----------
-const SUN_DIR = new THREE.Vector3(0.55, 0.62, 0.35).normalize();
-// ------------------------------------------------------------------ stars
-{
-  const n = 2600, pos = new Float32Array(n * 3), sz = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const u = Math.random(), v = Math.random() * 0.55 + 0.45;
-    const th = u * Math.PI * 2, ph = Math.acos(2 * v - 1);
-    const r = 150;
-    pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th) - 40], i * 3);
-    sz[i] = Math.random() * 1.6 + 0.4;
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  g.setAttribute("size", new THREE.BufferAttribute(sz, 1));
-  const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
-    vertexShader: `attribute float size; uniform float uTime; uniform float uPR; varying float vA;
-      void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
-        vA = 0.55 + 0.45 * sin(uTime*1.3 + position.x*0.7 + position.y*0.3);
-        gl_PointSize = size * uPR * 1.6; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord-0.5); float a = smoothstep(0.5,0.0,d)*vA; gl_FragColor = vec4(vec3(0.85,0.93,1.0), a*0.8); }`,
-  });
-  scene.add(new THREE.Points(g, m));
-  scene.userData.stars = m;
-}
-
-// ------------------------------------------------------------------ planet + atmosphere
-const planet = new THREE.Group();
-scene.add(planet);
-const NOISE = `
-  float hash(vec3 p){ p = fract(p*0.3183099+.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-  float noise(vec3 x){ vec3 i=floor(x); vec3 f=fract(x); f=f*f*(3.0-2.0*f);
-    return mix(mix(mix(hash(i+vec3(0,0,0)),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
-               mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
-  float fbm(vec3 p){ float v=0.0, a=0.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=0.5; } return v; }`;
-const surfMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uSun: { value: SUN_DIR } },
-  vertexShader: `varying vec3 vN; varying vec3 vW; varying vec3 vL;
-    void main(){ vN = normalize(normalMatrix*normal); vL = position; vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: `varying vec3 vN; varying vec3 vW; varying vec3 vL; uniform float uTime; uniform vec3 uSun;
-    ${NOISE}
-    void main(){
-      vec3 n = normalize(vN);
-      vec3 p = normalize(vL);
-      float land = smoothstep(0.52,0.6, fbm(p*3.2 + 2.0));
-      vec3 ocean = vec3(0.02,0.07,0.10);
-      vec3 ground = vec3(0.05,0.10,0.09);
-      vec3 base = mix(ocean, ground, land);
-      float cl = fbm(p*5.0 + vec3(uTime*0.012, 0.0, uTime*0.008));
-      cl = smoothstep(0.48, 0.78, cl);
-      float diff = clamp(dot(n, uSun)*0.9+0.25, 0.0, 1.0);
-      vec3 col = base*diff + vec3(0.78,0.88,0.92)*cl*diff*0.85;
-      // city-like glints on the night side
-      float night = smoothstep(0.25, -0.1, dot(n,uSun));
-      col += vec3(0.62,0.85,0.95) * pow(noise(p*180.0),18.0) * land * night * 1.6;
-      vec3 v = normalize(cameraPosition - vW);
-      float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-      col += vec3(0.35,0.72,0.86) * rim * 0.9;
-      gl_FragColor = vec4(col, 1.0);
-    }`,
-});
-const R = 34;
-const surface = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 96), surfMat);
-planet.add(surface);
-const atmo = new THREE.Mesh(
-  new THREE.SphereGeometry(R * 1.06, 96, 64),
-  new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
-    uniforms: { uSun: { value: SUN_DIR } },
-    vertexShader: `varying vec3 vN; varying vec3 vW; void main(){ vN = normalize(normalMatrix*normal); vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `varying vec3 vN; varying vec3 vW; uniform vec3 uSun;
-      void main(){ vec3 v = normalize(cameraPosition - vW); float f = pow(0.78 - dot(vN, v), 4.5);
-        float s = clamp(dot(normalize(vW), uSun)*0.5+0.6, 0.15, 1.2);
-        gl_FragColor = vec4(vec3(0.42,0.80,0.95)*f*s*2.2, f); }`,
-  }),
-);
-planet.add(atmo);
-planet.position.set(0, -R - 6.2, -8);
-
-// ------------------------------------------------------------------ sun glare
-const glareTex = (() => {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const x = c.getContext("2d");
-  const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, "rgba(255,250,235,1)");
-  g.addColorStop(0.08, "rgba(255,240,215,.9)");
-  g.addColorStop(0.25, "rgba(180,225,240,.25)");
-  g.addColorStop(1, "rgba(0,0,0,0)");
-  x.fillStyle = g;
-  x.fillRect(0, 0, 256, 256);
-  return new THREE.CanvasTexture(c);
-})();
-const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: glareTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-sun.scale.set(14, 14, 1);
-scene.add(sun);
-const streak = new THREE.Sprite(new THREE.SpriteMaterial({ map: glareTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
-streak.scale.set(40, 1.1, 1);
-scene.add(streak);
-
-
-const rig = new THREE.Group();
-scene.add(rig);
-
-// ---------- the seal: a glass hexagon with a violet core ----------
-const hexGeo = (r, h) => {
-  const g = new THREE.CylinderGeometry(r, r, h, 6, 1, false);
-  g.rotateX(Math.PI / 2);
-  g.rotateZ(Math.PI / 6);
-  return g;
+const uniforms = {
+  uTime: { value: 0 },
+  uRes: { value: new THREE.Vector2(1, 1) },
+  uMouse: { value: new THREE.Vector2(0, 0) },
+  uScroll: { value: 0 },
+  uMobile: { value: 0 },
 };
-const glass = new THREE.Mesh(
-  hexGeo(1.9, 0.62),
-  new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color("#d6eef6"),
-    metalness: 0.05,
-    roughness: 0.08,
-    transparent: true,
-    opacity: 0.32,
-    iridescence: 0.8,
-    iridescenceIOR: 1.35,
-    clearcoat: 1,
-    clearcoatRoughness: 0.04,
-    envMapIntensity: 1.4,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  }),
-);
-const edges = new THREE.LineSegments(
-  new THREE.EdgesGeometry(hexGeo(1.91, 0.63)),
-  new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.85 }),
-);
-const core = new THREE.Mesh(
-  hexGeo(0.9, 0.42),
-  new THREE.MeshPhysicalMaterial({ color: ACC, emissive: ACC_D, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.15, clearcoat: 1 }),
-);
-const coreInner = new THREE.Mesh(
-  hexGeo(0.42, 0.48),
-  new THREE.MeshStandardMaterial({ color: new THREE.Color("#0a1419"), roughness: 0.35, metalness: 0.6 }),
-);
-const seal = new THREE.Group();
-glass.renderOrder = 2;
-edges.renderOrder = 3;
-seal.add(core, coreInner, glass, edges);
-rig.add(seal);
 
-// ---------- two agents on an orbit, tied by a contract thread ----------
-const agentA = new THREE.Mesh(
-  new THREE.SphereGeometry(0.42, 48, 48),
-  new THREE.MeshPhysicalMaterial({ color: new THREE.Color("#f3e9d6"), roughness: 0.2, metalness: 0.1, clearcoat: 1, sheen: 1 }),
-);
-const agentB = new THREE.Mesh(
-  new THREE.SphereGeometry(0.42, 48, 48),
-  new THREE.MeshPhysicalMaterial({ color: ACC, roughness: 0.15, metalness: 0.1, clearcoat: 1, sheen: 1, sheenColor: new THREE.Color("#ffffff") }),
-);
-rig.add(agentA, agentB);
+const frag = /* glsl */ `
+precision highp float;
+uniform float uTime; uniform vec2 uRes; uniform vec2 uMouse; uniform float uScroll; uniform float uMobile;
+varying vec2 vUv;
 
-const orbit = new THREE.Mesh(
-  new THREE.TorusGeometry(3.1, 0.008, 8, 220),
-  new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.35 }),
-);
-orbit.rotation.x = Math.PI / 2.35;
-rig.add(orbit);
-const orbit2 = new THREE.Mesh(
-  new THREE.TorusGeometry(3.8, 0.006, 8, 260),
-  new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.18 }),
-);
-orbit2.rotation.set(Math.PI / 2.1, 0.35, 0);
-rig.add(orbit2);
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float v=0.0, a=0.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<6;i++){ v+=a*noise(p); p=m*p; a*=0.5; } return v; }
 
-const threadMat = new THREE.LineDashedMaterial({ color: INK, dashSize: 0.12, gapSize: 0.1, transparent: true, opacity: 0.55 });
-const threadGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
-const thread = new THREE.Line(threadGeo, threadMat);
-rig.add(thread);
+void main(){
+  vec2 uv = vUv;
+  float asp = uRes.x / uRes.y;
+  vec2 p = (uv - 0.5) * vec2(asp, 1.0);
+  p += uMouse * vec2(0.025, 0.015);
 
-// pulses that travel A -> seal -> B (payments)
-const pulses = Array.from({ length: 4 }, (_, i) => {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 16), new THREE.MeshBasicMaterial({ color: ACC_D }));
-  m.userData.offset = i / 4;
-  rig.add(m);
-  return m;
+  // planet: a huge disc whose limb arcs across the lower part of the frame
+  float R = mix(2.3, 1.55, uMobile);
+  vec2 C = vec2(mix(-0.1, 0.0, uMobile), -R - mix(0.12, 0.2, uMobile) + uScroll * 0.18);
+  vec2 d = p - C;
+  float r = length(d);
+  float limb = r - R;                       // <0 inside the planet
+
+  // sun sits just above the limb, slightly left of centre
+  vec2 sunP = C + normalize(vec2(0.26, 1.0)) * (R + 0.05);
+  float sd = length(p - sunP);
+
+  // ---- space and atmosphere
+  vec3 space = mix(vec3(0.010,0.020,0.030), vec3(0.020,0.045,0.060), smoothstep(0.6, -0.4, p.y));
+  vec2 sc = floor(uv*uRes/2.0); float stars = step(0.9985, hash(sc + 17.0)) * smoothstep(0.0, 0.5, limb) * (0.4+0.6*sin(uTime*1.5+hash(sc)*40.0));
+  space += vec3(0.75,0.85,1.0) * stars * 0.8;
+
+  float atmo = exp(-max(limb,0.0) * 9.0) * smoothstep(-0.02, 0.0, limb);
+  float haze = exp(-max(limb,0.0) * 2.4);
+  vec3 rayleigh = vec3(0.30,0.66,0.86);
+  vec3 dawn = vec3(1.0,0.72,0.45);
+  float sunSide = exp(-sd * 1.6);
+  vec3 col = space;
+  col += rayleigh * haze * 0.22;
+  col += mix(rayleigh, dawn, sunSide*0.75) * atmo * (0.55 + sunSide * 1.6);
+
+  // ---- surface
+  if (limb < 0.0) {
+    float z = sqrt(max(R*R - r*r, 0.0)) / R;           // sphere height, 0 at the limb
+    vec2 s = d / R;
+    vec2 q = s / (0.35 + z) * 1.6;                     // foreshortened coordinates near the limb
+    q.x += uTime * 0.006;
+    vec2 w = vec2(fbm(q*1.4 + uTime*0.01), fbm(q*1.4 + 7.3));
+    float cloud = fbm(q*2.2 + w*1.6);
+    cloud = smoothstep(0.42, 0.78, cloud);
+    float band = fbm(q*0.6 - 3.0);
+    vec3 ocean = mix(vec3(0.012,0.040,0.058), vec3(0.03,0.09,0.11), band);
+    vec3 cl = mix(vec3(0.55,0.70,0.76), vec3(0.95,0.93,0.88), cloud);
+    // light: strongest towards the sun, fading into night
+    float lit = smoothstep(-0.25, 0.9, dot(normalize(vec2(s.x, z+0.2)), normalize(vec2(0.26, 1.0))));
+    lit *= smoothstep(0.0, 0.25, z + 0.05);
+    vec3 surf = mix(ocean, cl, cloud * 0.9) * (0.08 + lit * 0.9);
+    // warm rim where the sunrise hits the clouds
+    surf += dawn * pow(1.0 - z, 6.0) * sunSide * 0.9;
+    // scattering on the limb
+    surf += rayleigh * pow(1.0 - z, 3.0) * 0.35;
+    col = mix(col, surf, smoothstep(0.0, -0.006, limb));
+  }
+
+  // ---- sun: core, bloom, anamorphic streak, soft rays
+  float core = exp(-sd * 55.0);
+  float bloom = exp(-sd * 7.0) * 0.55 + exp(-sd * 2.2) * 0.18;
+  vec2 rel = p - sunP;
+  float streak = exp(-abs(rel.y) * 90.0) * exp(-abs(rel.x) * 1.6) * 0.6;
+  float ang = atan(rel.y, rel.x);
+  float rays = pow(max(0.0, fbm(vec2(ang*6.0, uTime*0.05))), 3.0) * exp(-sd * 2.5) * 0.35 * step(0.0, rel.y + 0.02);
+  col += vec3(1.0,0.95,0.85) * core * 2.2;
+  col += mix(vec3(0.75,0.9,1.0), dawn, 0.35) * (bloom + rays);
+  col += vec3(0.6,0.85,1.0) * streak;
+
+  // ---- grade: lift shadows to teal, vignette, grain
+  col = col / (1.0 + col * 0.65);
+  col = pow(col, vec3(0.92));
+  col += vec3(0.004,0.010,0.014);
+  float vig = smoothstep(1.25, 0.25, length((uv-0.5)*vec2(asp*0.9,1.0)));
+  col *= mix(0.55, 1.0, vig);
+  col += (hash(uv*uRes + fract(uTime)*100.0) - 0.5) * 0.035;
+
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+const mat = new THREE.ShaderMaterial({
+  uniforms,
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: frag,
+  depthTest: false,
+  depthWrite: false,
 });
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
 
-// floating tiles: small rounded slabs, like sealed agreements
-const tileGeo = new RoundedBoxGeometry(0.42, 0.28, 0.06, 3, 0.04);
-const tileMat = new THREE.MeshPhysicalMaterial({ color: 0xf7f6f0, roughness: 0.25, clearcoat: 0.8, emissive: new THREE.Color("#183a44"), emissiveIntensity: 0.5 });
-const tiles = new THREE.InstancedMesh(tileGeo, tileMat, 18);
-const tileData = [];
-const dummy = new THREE.Object3D();
-for (let i = 0; i < tiles.count; i++) {
-  tileData.push({
-    r: 3.4 + Math.random() * 2.4,
-    a: Math.random() * Math.PI * 2,
-    y: (Math.random() - 0.5) * 6,
-    s: 0.03 + Math.random() * 0.05,
-    rot: new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3),
-    sc: 0.6 + Math.random() * 0.9,
-  });
-}
-tiles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-const accentTiles = [3, 9, 14];
-accentTiles.forEach((i) => tiles.setColorAt(i, ACC));
-for (let i = 0; i < tiles.count; i++) if (!accentTiles.includes(i)) tiles.setColorAt(i, new THREE.Color(0xf7f6f0));
-rig.add(tiles);
-
-// lights for shape on top of the environment
-const key = new THREE.DirectionalLight(0xffffff, 1.6);
-key.position.set(4, 6, 8);
-scene.add(key);
-const rim = new THREE.DirectionalLight(new THREE.Color("#9fdcf0"), 1.4);
-rim.position.set(-6, -2, -4);
-scene.add(rim);
-
-// ---------- layout ----------
-let wide = true;
 const resize = () => {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  wide = w > 900;
-  camera.position.z = wide ? 13 : 17;
-  camera.updateProjectionMatrix();
+  uniforms.uRes.value.set(w * DPR, h * DPR);
+  uniforms.uMobile.value = w < 820 ? 1 : 0;
 };
 new ResizeObserver(resize).observe(canvas);
 resize();
 
-// ---------- interaction ----------
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 addEventListener("pointermove", (e) => {
   mouse.tx = (e.clientX / innerWidth) * 2 - 1;
-  mouse.ty = (e.clientY / innerHeight) * 2 - 1;
+  mouse.ty = -((e.clientY / innerHeight) * 2 - 1);
 }, { passive: true });
 
 let visible = true, onHome = true;
@@ -1467,78 +1277,16 @@ new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
 addEventListener("sexte:page", (e) => (onHome = e.detail === "home"));
 
 const clock = new THREE.Clock();
-const pA = new THREE.Vector3(), pB = new THREE.Vector3(), mid = new THREE.Vector3();
 let first = true;
-
 const frame = () => {
   requestAnimationFrame(frame);
   if (!visible || !onHome) return;
-  const t = clock.getElapsedTime();
-  surfMat.uniforms.uTime.value = t;
-  scene.userData.stars.uniforms.uTime.value = t;
-  planet.rotation.y = t * 0.006;
-  const sp = new THREE.Vector3(wide ? 0.78 : 0.5, wide ? 0.72 : 0.78, 0.5).unproject(camera);
-  const dir = sp.sub(camera.position).normalize();
-  const sunPos = camera.position.clone().add(dir.multiplyScalar(40));
-  sun.position.copy(sunPos);
-  streak.position.copy(sunPos);
+  mouse.x += (mouse.tx - mouse.x) * 0.03;
+  mouse.y += (mouse.ty - mouse.y) * 0.03;
   const hero = canvas.parentElement.getBoundingClientRect();
-  const prog = Math.min(1, Math.max(0, -hero.top / hero.height)); // 0 at top, 1 when scrolled past
-
-  mouse.x += (mouse.tx - mouse.x) * 0.05;
-  mouse.y += (mouse.ty - mouse.y) * 0.05;
-
-  rig.position.x = wide ? 3.6 : 0;
-  planet.position.y = -R - (wide ? 4.4 : 6.0) - prog * 4;
-  rig.position.y = (wide ? -0.1 : -3.7) + prog * 2.4;
-  rig.rotation.y = mouse.x * 0.25;
-  rig.rotation.x = mouse.y * 0.15;
-  const s = 1 - prog * 0.25;
-  rig.scale.setScalar(wide ? s : s * 0.62);
-
-  seal.rotation.y = Math.sin(t * 0.35) * 0.55 + prog * 2.2;
-  seal.rotation.x = Math.sin(t * 0.27) * 0.18 + 0.12;
-  seal.position.y = Math.sin(t * 0.8) * 0.08;
-  core.rotation.z = t * 0.25;
-  coreInner.rotation.z = -t * 0.4;
-  core.material.emissiveIntensity = 0.45 + Math.sin(t * 2.1) * 0.15;
-
-  // agents orbit on the tilted ring, opposite each other
-  const a = t * 0.32;
-  const tilt = orbit.rotation.x;
-  const at = (ang, out) => out.set(Math.cos(ang) * 3.1, Math.sin(ang) * 3.1 * Math.cos(tilt), -Math.sin(ang) * 3.1 * Math.sin(tilt));
-  at(a, pA);
-  at(a + Math.PI * 0.92, pB);
-  agentA.position.copy(pA);
-  agentB.position.copy(pB);
-  mid.set(0, seal.position.y, 0);
-  const pos = threadGeo.attributes.position;
-  pos.setXYZ(0, pA.x, pA.y, pA.z);
-  pos.setXYZ(1, mid.x, mid.y, mid.z);
-  pos.setXYZ(2, pB.x, pB.y, pB.z);
-  pos.needsUpdate = true;
-  thread.computeLineDistances();
-  threadMat.dashOffset = -t * 0.6;
-
-  pulses.forEach((p) => {
-    const k = (t * 0.35 + p.userData.offset) % 1;
-    if (k < 0.5) p.position.lerpVectors(pA, mid, k * 2);
-    else p.position.lerpVectors(mid, pB, (k - 0.5) * 2);
-    p.scale.setScalar(0.6 + Math.sin(k * Math.PI) * 0.8);
-  });
-
-  orbit2.rotation.z = t * 0.05;
-  for (let i = 0; i < tiles.count; i++) {
-    const d = tileData[i];
-    const ang = d.a + t * d.s;
-    dummy.position.set(Math.cos(ang) * d.r * 0.75 + 0.6, d.y + Math.sin(t * 0.6 + i) * 0.15, Math.sin(ang) * d.r - 3);
-    dummy.rotation.set(d.rot.x + t * 0.2, d.rot.y + t * 0.15, d.rot.z);
-    dummy.scale.setScalar(d.sc);
-    dummy.updateMatrix();
-    tiles.setMatrixAt(i, dummy.matrix);
-  }
-  tiles.instanceMatrix.needsUpdate = true;
-
+  uniforms.uScroll.value = Math.min(1, Math.max(0, -hero.top / hero.height));
+  uniforms.uTime.value = clock.getElapsedTime();
+  uniforms.uMouse.value.set(mouse.x, mouse.y);
   renderer.render(scene, camera);
   if (first) {
     first = false;
