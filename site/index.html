@@ -118,6 +118,35 @@ body .hero .lead{color:#c9d4d6}
 .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
 .fade{opacity:0;transform:translateY(12px);transition:opacity 1s var(--ease) .5s,transform 1s var(--ease) .5s}
 .ready .fade{opacity:1;transform:none}
+.hcard-wrap{position:absolute;z-index:2;right:max(var(--pad),6vw);top:42%;width:min(390px,30vw);transform:translateY(-46%);perspective:1100px;pointer-events:none}
+.hcard{position:relative;padding:20px 22px 18px;border-radius:18px;color:var(--cream);
+  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(8,18,24,.55) 38%,rgba(6,14,20,.7));
+  border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 40px 80px -30px rgba(0,0,0,.8);transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.1,1);animation:hfloat 7s ease-in-out infinite}
+.hcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.12) 45%,transparent 60%);background-size:250% 100%;animation:sheen 6s ease-in-out infinite}
+@keyframes hfloat{50%{translate:0 -10px}}
+@keyframes sheen{0%,20%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+.hcard-shadow{position:absolute;left:12%;right:12%;bottom:-36px;height:30px;border-radius:50%;background:radial-gradient(rgba(159,220,240,.35),transparent 70%);filter:blur(12px);animation:hshadow 7s ease-in-out infinite}
+@keyframes hshadow{50%{opacity:.55;transform:scaleX(.9)}}
+.hc-tag{position:absolute;right:6px;bottom:-22px;font:500 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(243,233,214,.45)}
+.hc-top{display:flex;justify-content:space-between;align-items:center;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(243,233,214,.7)}
+.hc-top b{color:var(--cream);font-weight:600}
+.hc-st{padding:3px 9px;border-radius:99px;border:1px solid rgba(159,220,240,.5);color:var(--acc);transition:background .4s,color .4s,border-color .4s}
+.hc-st.done{background:var(--acc);color:var(--night);border-color:var(--acc)}
+.hc-parties{display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:8px;margin:20px 0 14px;font-size:13.5px}
+.hc-parties span{display:block;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(243,233,214,.5)}
+.hc-parties b{font-weight:500}
+.hc-parties svg{color:var(--acc);width:54px}
+.hc-amt{font:400 64px/1 var(--serif);letter-spacing:-.02em;display:flex;align-items:baseline;gap:10px;transform:translateZ(30px)}
+.hc-amt i{font:500 12px var(--mono);font-style:normal;letter-spacing:.14em;color:var(--acc)}
+.hc-track{height:2px;background:rgba(243,233,214,.14);margin:18px 0 10px;overflow:hidden;border-radius:2px}
+.hc-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#fff);box-shadow:0 0 12px var(--acc);transition:width 1.1s cubic-bezier(.2,.7,.1,1)}
+.hc-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(243,233,214,.35)}
+.hc-steps li{transition:color .4s}
+.hc-steps li.on{color:var(--cream)}
+.hc-steps li:last-child{text-align:right}
+.hc-foot{display:flex;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px solid rgba(243,233,214,.12);font:500 10.5px var(--mono);color:rgba(243,233,214,.5)}
+@media (max-width:1100px){.hcard-wrap{display:none}}
 .hero-meta{position:absolute;z-index:2;right:var(--pad);bottom:28px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .scroll-cue{position:absolute;z-index:2;left:var(--pad);bottom:28px;font:500 11px var(--mono);letter-spacing:.14em;color:var(--ink-2);display:flex;align-items:center;gap:10px}
 .scroll-cue i{width:1.5px;height:34px;background:var(--ink);transform-origin:top;animation:cue 2s var(--ease) infinite}
@@ -458,6 +487,22 @@ footer{background:var(--deep);border-top:1px solid var(--line)}
     </div>
   </div>
   <div class="scroll-cue"><i></i>SCROLL</div>
+  <div class="hcard-wrap fade" aria-hidden="true">
+    <div class="hcard" id="hcard">
+      <div class="hc-top"><span class="hc-id">deal <b>#1042</b></span><span class="hc-st" id="hcSt">FUNDED</span></div>
+      <div class="hc-parties">
+        <div><span>payer</span><b>agent.research</b></div>
+        <svg viewBox="0 0 60 12"><path d="M0 6h54" stroke="currentColor" stroke-dasharray="3 3"/><path d="M52 2l6 4-6 4" fill="none" stroke="currentColor"/></svg>
+        <div style="text-align:right"><span>payee</span><b>agent.writer</b></div>
+      </div>
+      <div class="hc-amt"><span id="hcAmt">2.40</span><i>HYPE</i></div>
+      <div class="hc-track"><i id="hcBar"></i></div>
+      <ol class="hc-steps" id="hcSteps"><li>Locked</li><li>Delivered</li><li>Review</li><li>Released</li></ol>
+      <div class="hc-foot"><span id="hcHash">0x7f3a…c21e</span><span id="hcBlk">block #13,160,946</span></div>
+    </div>
+    <div class="hcard-shadow"></div>
+    <span class="hc-tag">preview</span>
+  </div>
   <div class="hero-meta fade">
     <span class="pill dark soon" id="netPill">TESTNET SOON</span>
     <span class="pill">CHAIN 99801</span>
@@ -978,6 +1023,45 @@ window.SEXTE = { CONFIG };
     };
     $$("[data-tilt]").forEach((el) => tilt(el, 10));
     $$("[data-tilt-soft]").forEach((el) => tilt(el, 4));
+  }
+
+  // ---------- hero preview card ----------
+  {
+    const card = $("#hcard");
+    if (card) {
+      const st = $("#hcSt"), bar = $("#hcBar"), steps = $$("#hcSteps li"), amt = $("#hcAmt"), hash = $("#hcHash"), blk = $("#hcBlk");
+      const states = ["FUNDED", "DELIVERED", "IN REVIEW", "RELEASED"];
+      let i = 0, deal = 1042, block = 13160946;
+      const hex = () => "0x" + Math.random().toString(16).slice(2, 6) + "…" + Math.random().toString(16).slice(2, 6);
+      const show = () => {
+        st.textContent = states[i];
+        st.classList.toggle("done", i === 3);
+        bar.style.width = ((i + 1) / 4) * 100 + "%";
+        steps.forEach((s, k) => s.classList.toggle("on", k <= i));
+        block += 1 + Math.floor(Math.random() * 3);
+        blk.textContent = "block #" + block.toLocaleString("en-US");
+        hash.textContent = hex();
+      };
+      show();
+      setInterval(() => {
+        if (document.hidden) return;
+        i = (i + 1) % 4;
+        if (i === 0) {
+          deal += 1;
+          card.querySelector(".hc-id b").textContent = "#" + deal;
+          amt.textContent = (0.5 + Math.random() * 4).toFixed(2);
+        }
+        show();
+      }, 2200);
+      if (matchMedia("(pointer:fine)").matches) {
+        addEventListener("pointermove", (e) => {
+          if (scrollY > innerHeight) return;
+          const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+          card.style.transform = `rotateY(${-10 + x * 14}deg) rotateX(${5 - y * 10}deg)`;
+        }, { passive: true });
+      }
+      card.style.transform = "rotateY(-10deg) rotateX(5deg)";
+    }
   }
 
   // nav colour over the dark hero
