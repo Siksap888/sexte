@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Onest:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7-12-7V9z' fill='%23141513'/%3E%3Cpath d='M16 9l6 3.5v7L16 23l-6-3.5v-7z' fill='%239fdcf0'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpolygon%20points='29.86,21.74%2021.74,29.86%2010.26,29.86%202.14,21.74%202.14,10.26%2010.26,2.14%2021.74,2.14%2029.86,10.26'%20fill='%2305090d'%20stroke='%239fdcf0'%20stroke-width='1.6'/%3E%3Cpolygon%20points='23.95,19.29%2019.29,23.95%2012.71,23.95%208.05,19.29%208.05,12.71%2012.71,8.05%2019.29,8.05%2023.95,12.71'%20fill='none'%20stroke='%239fdcf0'%20stroke-width='2.8'%20stroke-dasharray='46%208'%20stroke-dashoffset='4'/%3E%3Cpolygon%20points='19.70,17.53%2017.53,19.70%2014.47,19.70%2012.30,17.53%2012.30,14.47%2014.47,12.30%2017.53,12.30%2019.70,14.47'%20fill='%239fdcf0'/%3E%3C/svg%3E" />
 <style>
 :root{
   --ink:#ede5d4; --ink-2:#9db0b5; --paper:#060c11; --paper-2:#0b161d; --white:#0b161d; --deep:#08121a;
@@ -436,7 +436,7 @@ footer{background:var(--deep);border-top:1px solid var(--line)}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="mark" viewBox="0 0 32 32"><path d="M16 1.8 28.3 8.9v14.2L16 30.2 3.7 23.1V8.9z" fill="currentColor"/><path d="M16 8.6l6.4 3.7v7.4L16 23.4l-6.4-3.7v-7.4z" fill="var(--acc)"/><path d="M16 12.4l3.1 1.8v3.6L16 19.6l-3.1-1.8v-3.6z" fill="currentColor"/></symbol>
+  <symbol id="mark" viewBox="0 0 32 32"><polygon points="29.49,21.59 21.59,29.49 10.41,29.49 2.51,21.59 2.51,10.41 10.41,2.51 21.59,2.51 29.49,10.41" fill="#05090d" stroke="#9fdcf0" stroke-width="1.4"/><polygon points="23.95,19.29 19.29,23.95 12.71,23.95 8.05,19.29 8.05,12.71 12.71,8.05 19.29,8.05 23.95,12.71" fill="none" stroke="#9fdcf0" stroke-width="2.6" stroke-dasharray="46 8" stroke-dashoffset="4"/><polygon points="19.70,17.53 17.53,19.70 14.47,19.70 12.30,17.53 12.30,14.47 14.47,12.30 17.53,12.30 19.70,14.47" fill="#9fdcf0"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" fill="currentColor"/></symbol>
   <symbol id="i-gh" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2" fill="currentColor"/></symbol>
 <g id="glyphs">
@@ -1329,6 +1329,28 @@ void main(){
   col += vec3(1.0,0.95,0.85) * core * 2.2;
   col += mix(vec3(0.75,0.9,1.0), dawn, 0.35) * (bloom + rays);
   col += vec3(0.6,0.85,1.0) * streak;
+
+
+  // ---- a comet crossing the far sky every ~24 s
+  {
+    float cyc = mod(uTime + 38.0, 40.0) / 40.0;
+    float k = clamp(cyc / 0.6, 0.0, 1.0);
+    vec2 a0 = vec2(asp * 0.5 * mix(1.02, 0.9, uMobile), 0.47);
+    vec2 a1 = vec2(asp * 0.5 * mix(0.18, -0.2, uMobile), 0.29);
+    vec2 head = mix(a0, a1, k);
+    vec2 dir = normalize(a1 - a0);
+    vec2 rel = p - head;
+    float along = dot(rel, -dir);                 // >0 behind the head
+    float perp = abs(rel.x * dir.y - rel.y * dir.x);
+    float fade = smoothstep(0.0, 0.08, k) * smoothstep(1.0, 0.85, k) * step(cyc, 0.6);
+    float L = 0.42;
+    float w = 0.0015 + max(along, 0.0) * 0.022;
+    float tail = step(0.0, along) * exp(-along / L * 3.2) * exp(-perp*perp / (w*w));
+    float ion = step(0.0, along) * exp(-along / L * 1.6) * exp(-perp*perp / (w*w*0.15)) * 0.5;
+    float hd = exp(-length(rel) * 260.0) * 1.6 + exp(-length(rel) * 60.0) * 0.25;
+    float sky = smoothstep(0.0, 0.05, limb);
+    col += (vec3(0.85,0.94,1.0) * (tail * 0.9 + hd) + vec3(0.45,0.78,1.0) * ion) * fade * sky;
+  }
 
   // ---- grade: lift shadows to teal, vignette, grain
   col = col / (1.0 + col * 0.65);
