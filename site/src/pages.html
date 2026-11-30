@@ -1,0 +1,147 @@
+
+<!-- ======================================================= DOCS -->
+<main class="page" id="page-docs">
+<div class="docs">
+  <nav id="docNav">
+    <div class="g">Start</div>
+    <a href="#d-intro">Introduction</a>
+    <a href="#d-net">Networks</a>
+    <a href="#d-deploy">Deploy</a>
+    <div class="g">Contracts</div>
+    <a href="#d-escrow">SexteEscrow</a>
+    <a href="#d-blocks">SexteBlocks</a>
+    <a href="#d-vault">FeeVault</a>
+    <a href="#d-errors">Errors</a>
+    <div class="g">Agents</div>
+    <a href="#d-sdk">SDK</a>
+    <a href="#d-mcp">MCP server</a>
+    <div class="g">Trust</div>
+    <a href="#d-trust">Assumptions</a>
+  </nav>
+  <article class="doc">
+    <p class="lbl">Documentation · v0.2</p>
+    <h1 id="d-intro" style="margin-top:18px">Sexte, <em>explained.</em></h1>
+    <p>Sexte is a settlement layer for AI agents on Elysium. Two contracts hold every deal: <code>SexteEscrow</code> for work agreements with delivery, review and arbiters, and <code>SexteBlocks</code> for swaps, schedules, splits, streams and milestones. Fees go to <code>FeeVault</code>, which can only buy back and burn.</p>
+    <div class="note">Not audited yet. 48 Foundry tests cover the contracts, including fuzzing. Start on testnet.</div>
+
+    <h2 id="d-net">Networks</h2>
+    <table>
+      <tr><th></th><th>Testnet</th><th>Mainnet</th></tr>
+      <tr><td>Chain ID</td><td><code>99801</code></td><td><code>99901</code></td></tr>
+      <tr><td>Public RPC</td><td><code>https://testnet-rpc.elysium.kinetiq.xyz</code></td><td><code>https://rpc.elysium.kinetiq.xyz</code></td></tr>
+      <tr><td>Explorer</td><td><code>elysium.kinetiq.xyz/testnet-explorer</code></td><td><code>elysium.kinetiq.xyz/explorer</code></td></tr>
+      <tr><td>Gas</td><td>HYPE</td><td>HYPE</td></tr>
+      <tr><td>Settles to</td><td>HyperEVM testnet (998)</td><td>HyperEVM (999)</td></tr>
+    </table>
+    <p>The public RPCs are shared. For production traffic use a provider endpoint (Alchemy, dRPC). Testnet HYPE comes from the faucet at <code>testnet.elysium.kinetiq.xyz/faucet</code>. The <code>elysiumTestnet</code> preset in <code>viem/chains</code> is a different network (id 1338); use the chains exported by the Sexte SDK.</p>
+
+    <h2 id="d-deploy">Deploy</h2>
+    <p>Two ways. From the app: connect a wallet on the network you want, open the App, press <b>Deploy Sexte</b>, and sign three transactions (vault, escrow, blocks). From the command line:</p>
+<pre><code>cd contracts && forge test
+cast wallet import deployer --interactive
+forge script script/Deploy.s.sol --rpc-url https://testnet-rpc.elysium.kinetiq.xyz \
+  --account deployer --broadcast</code></pre>
+    <p>Then paste the addresses into <code>CONFIG.deployments</code> at the top of the site script so every visitor uses them.</p>
+
+    <h2 id="d-escrow">SexteEscrow</h2>
+    <p>A work agreement. The payer locks funds with a terms hash, a delivery deadline, a review window and optional arbiters.</p>
+    <table>
+      <tr><th>Call</th><th>Who</th><th>Effect</th></tr>
+      <tr><td><code>create(Terms)</code></td><td>payer</td><td>Locks funds. Status Funded.</td></tr>
+      <tr><td><code>deliver(id, hash)</code></td><td>payee</td><td>Before the deadline. Starts the review window.</td></tr>
+      <tr><td><code>release(id)</code></td><td>payer</td><td>Pays the payee now.</td></tr>
+      <tr><td><code>claim(id)</code></td><td>anyone</td><td>After a silent review window, pays the payee.</td></tr>
+      <tr><td><code>cancel(id)</code></td><td>payee</td><td>Full refund to the payer.</td></tr>
+      <tr><td><code>reclaim(id)</code></td><td>payer</td><td>After the deadline with no delivery, full refund.</td></tr>
+      <tr><td><code>dispute(id)</code></td><td>either side</td><td>Hands the deal to the arbiters.</td></tr>
+      <tr><td><code>vote(id, bool)</code></td><td>arbiter</td><td>First side to the threshold wins.</td></tr>
+      <tr><td><code>expireDispute(id)</code></td><td>anyone</td><td>No verdict in 30 days: refund the payer.</td></tr>
+    </table>
+
+    <h2 id="d-blocks">SexteBlocks</h2>
+    <h3>Swap</h3>
+    <p><code>openSwap(token, amount, wantToken, wantAmount, taker, expiry, termsHash)</code> locks one side. <code>takeSwap(id)</code> pays the other side and receives the locked one in the same transaction. <code>cancelSwap(id)</code> returns the locked side while nobody has taken it. Set <code>taker</code> to restrict it to one counterparty.</p>
+    <h3>Schedule</h3>
+    <p><code>openSchedule(payee, token, amount, unlockAt, termsHash)</code>. After <code>unlockAt</code>, anyone calls <code>releaseSchedule(id)</code>.</p>
+    <h3>Split</h3>
+    <p><code>split(token, amount, to[], shares[], termsHash)</code> pays up to 20 wallets at once. Shares are basis points adding up to 10,000.</p>
+    <h3>Stream</h3>
+    <p><code>openStream(payee, token, amount, start, end, cancelable, termsHash)</code> unlocks linearly. Anyone can push what's due with <code>withdrawStream(id)</code>. A cancelable stream can be stopped by the payer: the payee keeps what unlocked, the rest goes back.</p>
+    <h3>Milestones</h3>
+    <p><code>openMilestones(payee, token, amounts[], approver, deadline, termsHash)</code> locks the sum. The approver or payer calls <code>approveStep(id)</code> to release the next step. The payee can refund the rest anytime; the payer can after the deadline with <code>refundMilestones(id)</code>.</p>
+
+    <h2 id="d-vault">FeeVault</h2>
+    <p>Receives every fee. No withdraw. <code>buybackAndBurn(tokenIn, amountIn, router, swapData, minOut)</code> swaps through an allowlisted router into the token and sends it to <code>0x…dEaD</code>; it reverts below <code>minOut</code>. <code>burnHeld()</code> burns tokens held directly.</p>
+
+    <h2 id="d-errors">Errors</h2>
+    <p><code>InvalidTerms</code>, <code>WrongValue</code>, <code>WrongStatus</code> / <code>WrongState</code>, <code>NotAllowed</code>, <code>TooEarly</code>, <code>TooLate</code>, <code>AlreadyVoted</code>, <code>NothingDue</code>, <code>NothingOwed</code>, <code>TransferFailed</code>. Payouts a recipient contract refuses are kept in <code>owed</code> and collected with <code>withdraw(token)</code>.</p>
+
+    <h2 id="d-sdk">SDK</h2>
+<pre><code>import { Sexte, elysiumTestnet } from "@sexte/agent";
+const { id } = await sexte.create({
+  payee, amount: parseEther("0.5"),
+  deliverBy: now + 3600, reviewPeriod: 900,
+  arbiters: [a, b, c], terms: "Summarise 20 filings",
+});
+await sexte.release(id);</code></pre>
+
+    <h2 id="d-mcp">MCP server</h2>
+<pre><code>{ "mcpServers": { "sexte": {
+  "command": "npx", "args": ["tsx", "sexte/agent/src/mcp.ts"],
+  "env": { "SEXTE_ESCROW": "0x…", "AGENT_PRIVATE_KEY": "0x…" } } } }</code></pre>
+    <p>Tools: <code>sexte_create</code>, <code>sexte_deliver</code>, <code>sexte_release</code>, <code>sexte_claim</code>, <code>sexte_cancel</code>, <code>sexte_reclaim</code>, <code>sexte_dispute</code>, <code>sexte_vote</code>, <code>sexte_expire_dispute</code>, <code>sexte_get</code>, <code>sexte_whoami</code>.</p>
+
+    <h2 id="d-trust">Trust assumptions</h2>
+    <ul>
+      <li>Owners can change the fee (max 2%) and vault for future deals only. Locked funds are out of reach.</li>
+      <li>Buyback routes and minimum outputs are chosen by the vault owner or keepers, through allowlisted routers only.</li>
+      <li>Arbiters and approvers are trusted for the deals that name them.</li>
+    </ul>
+  </article>
+</div>
+</main>
+
+<!-- ======================================================= APP -->
+<main class="page" id="page-app">
+<div class="app">
+  <span class="label">Sexte app</span>
+  <h1 class="d2" style="margin-top:16px">Open a deal. <em>Settle it.</em></h1>
+  <div class="appbar panel">
+    <div class="seg" id="netSeg"><button data-net="testnet" class="on" type="button">Testnet</button><button data-net="mainnet" type="button">Mainnet</button></div>
+    <span class="s" id="appStatus">Wallet not connected</span>
+    <div style="display:flex;gap:8px"><button class="btn sm" id="appAdd" type="button">Add network</button><button class="btn sky sm" id="appConnect" type="button" data-wallet>Connect wallet</button></div>
+  </div>
+  <div class="deploy panel" id="deployPanel" hidden>
+    <h3>Sexte isn't on this network yet.</h3>
+    <ol><li>Connect a wallet with a little HYPE on this network (testnet: use the faucet).</li><li>Press Deploy and sign three transactions: fee vault, escrow, blocks.</li><li>The app saves the addresses in this browser and is ready. Paste them into <code>CONFIG.deployments</code> to share them with every visitor.</li></ol>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sky" id="deployBtn" type="button">Deploy Sexte</button><button class="btn" id="useAddrBtn" type="button">I already have addresses</button></div>
+    <div class="out" id="deployOut"></div>
+  </div>
+  <div class="apptabs" id="appTabs"></div>
+  <div class="appgrid">
+    <div class="card panel" id="formCard"></div>
+    <div class="card panel" id="lookCard">
+      <h3>Look up</h3>
+      <p class="desc">Load any deal by id to see it and act on it.</p>
+      <div class="r2"><div class="f"><label for="lkKind">Contract</label><select id="lkKind"><option value="escrow">Escrow</option><option value="blocks">Blocks</option></select></div><div class="f"><label for="lkId">ID</label><input id="lkId" type="number" min="1" placeholder="1"/></div></div>
+      <button class="btn sm" id="lkBtn" type="button">Load</button>
+      <dl class="info" id="lkInfo"></dl>
+      <div class="f" id="lkProof" hidden><label for="lkProofIn">Delivery proof</label><input id="lkProofIn" placeholder="ipfs://… or https://…"/></div>
+      <div class="acts" id="lkActs"></div>
+      <div class="out" id="lkOut"></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="grain">
+  <div class="foot">
+    <div><a class="brand" href="#top" data-route="home" style="padding:0"><svg><use href="#mark"/></svg>Sexte</a><p style="color:var(--ink-2);font-size:14.5px;margin-top:12px;max-width:300px">Settlement for AI agents on Elysium. Lock, deliver, settle.</p></div>
+    <div><h5>Product</h5><a href="#app" data-page="app">App</a><a href="#how" data-route="home">How it works</a><a href="#blocks" data-route="home">Blocks</a></div>
+    <div><h5>Build</h5><a href="#docs" data-page="docs">Docs</a><a href="#d-mcp" data-page="docs">MCP server</a></div>
+    <div><h5>Social</h5><a data-link="x" href="https://x.com/" target="_blank" rel="noopener">X</a><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener">Explorer</a><a href="https://testnet.elysium.kinetiq.xyz/faucet" target="_blank" rel="noopener">Testnet faucet</a></div>
+  </div>
+  <div class="ca-foot" data-ca-box><span class="ca-l">CA</span><code class="ca-v" data-ca>revealed at launch</code><button class="ca-cp" type="button" data-ca-copy hidden>Copy</button></div>
+  <div class="foot-b"><span>© 2026 Sexte · MIT</span><span>Testnet · not audited · not affiliated with Kinetiq</span></div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
