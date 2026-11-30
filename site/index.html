@@ -1225,7 +1225,7 @@ try {
   ready();
   throw new Error("no webgl");
 }
-const DPR = Math.min(devicePixelRatio, 1.5);
+const DPR = Math.min(devicePixelRatio, 2);
 renderer.setPixelRatio(DPR);
 
 const scene = new THREE.Scene();
@@ -1315,43 +1315,80 @@ void main(){
   col += vec3(0.6,0.85,1.0) * streak;
 
 
-  // ---- the comet: flies over the planet, low across the horizon, every ~26 s
+  // ---- the comet: enters top-right and grazes down over the planet, just above the air
   {
-    float period = 26.0;
-    float cyc = mod(uTime + 3.0, period) / period;
-    float k = clamp(cyc / 0.72, 0.0, 1.0);
-    float ke = k;                                       // constant speed reads as distance
-    vec2 a0 = vec2(asp * 0.5 * mix(1.15, 1.2, uMobile), 0.42);
-    vec2 a1 = vec2(asp * 0.5 * mix(-0.05, -0.9, uMobile), -0.30);
-    vec2 head = mix(a0, a1, ke);
-    head.y += sin(ke * 3.14159) * 0.06;                 // slight arc over the limb
-    vec2 dir = normalize(a1 - a0 + vec2(0.0, cos(ke * 3.14159) * 0.06 * 3.14159 / length(a1 - a0)));
-    vec2 nrm = vec2(-dir.y, dir.x);
+    float period = 20.0;
+    float cyc = mod(uTime + 18.6, period) / period;   // enters ~2 s after load
+    float act = 0.8;
+    float k = clamp(cyc / act, 0.0, 1.0);
+    float on = step(cyc, act);
+    float ke = k * (2.0 - k) * 0.35 + k * 0.65;               // slight deceleration as it nears the limb
+    // quadratic bezier path in screen space, right side, clear of the headline
+    vec2 P0 = mix(vec2(1.05, 0.50), vec2(0.40, 0.55), uMobile);
+    vec2 P1 = mix(vec2(0.62, 0.26), vec2(0.18, 0.20), uMobile);
+    vec2 P2 = mix(vec2(0.14, -0.03), vec2(-0.12, -0.10), uMobile);
+    P2.y += uScroll * 0.18; P1.y += uScroll * 0.09;
+    vec2 head = mix(mix(P0, P1, ke), mix(P1, P2, ke), ke);
+    vec2 vel = normalize(2.0 * (1.0 - ke) * (P1 - P0) + 2.0 * ke * (P2 - P1));
+    vec2 ax = -vel;                                           // tail axis (trails the motion)
+    vec2 pr = vec2(-ax.y, ax.x);
     vec2 rel = p - head;
-    float along = dot(rel, -dir);
-    float side = dot(rel, nrm);
-    float fade = smoothstep(0.0, 0.05, k) * smoothstep(1.0, 0.9, k) * step(cyc, 0.72);
-    // dust tail curves away from the sun, ion tail stays straight
-    float L = 0.75;
-    float t = max(along, 0.0);
-    float curve = side - t * t * 0.22;
-    float w = 0.004 + t * 0.07;
-    float dust = step(0.0, along) * exp(-t / L * 2.4) * exp(-curve * curve / (w * w));
-    float wi = 0.002 + t * 0.012;
-    float ion = step(0.0, along) * exp(-t / L * 1.3) * exp(-side * side / (wi * wi));
-    // grain in the tail
-    float sparkle = step(0.0, along) * pow(fract(sin(dot(floor((p + dir * uTime * 0.02) * uRes.y * 0.9), vec2(12.9898, 78.233))) * 43758.5453), 60.0) * exp(-t * 3.0) * exp(-curve * curve / (w * w * 4.0));
+    float u = dot(rel, ax), v = dot(rel, pr);
     float d0 = length(rel);
-    float nucleus = exp(-d0 * 420.0) * 3.0;
-    float coma = exp(-d0 * 70.0) * 0.9 + exp(-d0 * 18.0) * 0.18;
-    vec3 cometCol = vec3(0.92, 0.97, 1.0) * (nucleus + coma)
-                  + vec3(0.82, 0.90, 0.96) * dust * 0.85
-                  + vec3(0.42, 0.78, 1.0) * ion * 0.9
-                  + vec3(1.0) * sparkle * 0.8;
-    // dimmer where it passes in front of the night side, never hidden
-    col += cometCol * fade;
-    // faint light it throws on the clouds below
-    if (limb < 0.0) col += vec3(0.35, 0.6, 0.75) * exp(-length(rel * vec2(1.0, 2.5)) * 6.0) * 0.12 * fade;
+    float fade = smoothstep(1.0, 0.82, k) * on;
+    float heat = 0.75 + 0.5 * smoothstep(0.3, 0.95, k);       // brightens as it nears the planet
+
+    // dust tail: wide, curved, with striae
+    float L = 0.62;
+    float uu = max(u, 0.0);
+    float vb = v + uu * uu * 0.55;                            // curves away from the sun side
+    float w = 0.005 + uu * 0.085;
+    float along = smoothstep(-0.004, 0.02, u) * exp(-uu / L * 2.6);
+    float gauss = exp(-vb * vb / (w * w));
+    float striae = 0.55 + 0.45 * fbm(vec2(vb / w * 1.6, uu * 7.0 - uTime * 0.35));
+    float synd = 0.7 + 0.3 * sin(uu * 55.0 - uTime * 2.0 + vb / w);
+    float dust = along * gauss * striae * synd;
+    float dustHalo = along * exp(-vb * vb / (w * w * 6.0)) * 0.25;
+
+    // ion tail: straight, pointing away from the sun, thin blue filaments
+    vec2 anti = normalize(head - sunP);
+    vec2 ip = vec2(-anti.y, anti.x);
+    float iu = dot(rel, anti), iv = dot(rel, ip);
+    float iuu = max(iu, 0.0);
+    float iw = 0.0016 + iuu * 0.022;
+    float ion = smoothstep(-0.003, 0.03, iu) * exp(-iuu * 2.8) * exp(-iv * iv / (iw * iw));
+    float fil = 0.45 + 0.55 * pow(abs(sin(iv / iw * 3.2 + iuu * 9.0 - uTime * 1.2)), 3.0);
+    ion *= fil * (0.7 + 0.3 * noise(vec2(iuu * 18.0 - uTime * 3.0, iv / iw)));
+
+    // debris: tiny sparks shed behind the head
+    vec2 g = vec2(uu * 260.0 - uTime * 6.0, vb * 900.0);
+    vec2 gi = floor(g), gf = fract(g) - 0.5;
+    float hs = hash(gi + 3.1);
+    float spark = step(0.86, hs) * exp(-dot(gf, gf) * 40.0) * along * exp(-vb * vb / (w * w * 1.6)) * (0.5 + 0.5 * sin(uTime * 9.0 + hs * 50.0));
+
+    // head: pin-point nucleus, layered coma, soft bloom, faint diffraction spikes
+    float nucleus = exp(-d0 * d0 * 2.2e5) * 4.0;
+    float coma = exp(-d0 * 120.0) * 1.4 + exp(-d0 * 40.0) * 0.6 + exp(-d0 * 14.0) * 0.2;
+    float bloom = exp(-d0 * 3.5) * 0.05;
+    vec2 sr = vec2(dot(rel, normalize(vec2(1.0, 1.0))), dot(rel, normalize(vec2(-1.0, 1.0))));
+    float spikes = (exp(-abs(sr.x) * 1800.0) * exp(-abs(sr.y) * 45.0) + exp(-abs(sr.y) * 1800.0) * exp(-abs(sr.x) * 45.0)) * 0.22;
+
+    vec3 cometCol = vec3(1.0, 0.99, 0.97) * nucleus
+                  + vec3(0.72, 0.97, 0.94) * coma
+                  + vec3(0.55, 0.85, 1.0) * bloom
+                  + vec3(0.85, 0.95, 1.0) * spikes
+                  + vec3(0.98, 0.93, 0.84) * (dust * 1.5 + dustHalo) * (1.0 + 1.5 * exp(-uu * 14.0))
+                  + vec3(0.36, 0.70, 1.0) * ion * 1.25
+                  + vec3(1.0, 0.95, 0.85) * spark * 1.4;
+    col += cometCol * fade * heat;
+
+    // its light on the atmosphere and the cloud tops beneath it
+    vec2 hd = head - C;
+    vec2 below = C + normalize(hd) * R;
+    float hAlt = length(hd) - R;
+    float glow = exp(-length(p - below) * 7.0) * exp(-hAlt * 6.0);
+    col += vec3(0.40, 0.75, 0.95) * glow * exp(-abs(limb) * 18.0) * 0.35 * fade;
+    col += vec3(0.50, 0.80, 0.90) * glow * step(limb, 0.0) * 0.10 * fade;
   }
 
   // ---- grade: lift shadows to teal, vignette, grain
@@ -1394,6 +1431,7 @@ new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
 addEventListener("sexte:page", (e) => (onHome = e.detail === "home"));
 
 const clock = new THREE.Clock();
+const T_OFF = +(new URLSearchParams(location.search).get("t") || 0);
 let first = true;
 const frame = () => {
   requestAnimationFrame(frame);
@@ -1402,7 +1440,7 @@ const frame = () => {
   mouse.y += (mouse.ty - mouse.y) * 0.03;
   const hero = canvas.parentElement.getBoundingClientRect();
   uniforms.uScroll.value = Math.min(1, Math.max(0, -hero.top / hero.height));
-  uniforms.uTime.value = clock.getElapsedTime();
+  uniforms.uTime.value = clock.getElapsedTime() + T_OFF;
   uniforms.uMouse.value.set(mouse.x, mouse.y);
   renderer.render(scene, camera);
   if (first) {
