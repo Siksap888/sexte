@@ -164,6 +164,15 @@ Edit the `CONFIG` object at the top of the main script:
 - `ca`: paste the token contract address at launch; it appears in the hero and the footer with a copy button.
 - `links.x`: your X profile.
 
+### Sexte AI (Grok)
+
+The site has an "Ask Sexte AI" button. You describe a deal in plain words, Grok (xAI) drafts it, and one click loads the draft into the app form. Nothing is signed: the user checks the form and signs in their wallet.
+
+- The call runs server-side in `site/api/ai.js` (a Vercel Function). The xAI key stays on the server and never reaches the browser.
+- Set `XAI_API_KEY` in Vercel → Project → Settings → Environment Variables (create the key at console.x.ai). Optional: `XAI_MODEL` (default `grok-4.7`).
+- Redeploy after adding the variable. `GET /api/ai` returns `{ configured: true }` when the key is set.
+- The function only returns a reply and a validated draft (addresses and numbers are checked, anything invented is dropped), keeps the last 12 turns, and limits each visitor to 12 messages a minute.
+
 ### Put it live on Vercel
 
 1. Push this repo to GitHub.

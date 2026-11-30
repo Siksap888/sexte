@@ -533,3 +533,76 @@ $("#lkId").addEventListener("keydown", (e) => e.key === "Enter" && load());
 renderTabs();
 renderForm();
 status();
+
+// ------------------------------------------------------------ Sexte AI (Grok via /api/ai)
+const AI = { msgs: [], busy: false };
+const BLOCK_NAME = { escrow: "Escrow", swap: "Swap", schedule: "Schedule", split: "Split", stream: "Stream", milestones: "Milestones" };
+function fillDraft(d) {
+  if (!d || !TABS[d.block]) return;
+  location.hash = "#app";
+  S.tab = d.block; renderTabs(); renderForm();
+  const f = d.fields || {}, set = (id, v) => { const el = $("#" + id); if (el && v !== undefined && v !== null && v !== "") el.value = v; };
+  set("xPayee", f.payee); set("xAmount", f.amount); set("xToken", f.token); set("xTerms", f.terms);
+  set("xDeliver", f.deliverHours); set("xReview", f.reviewHours); set("xArbs", (f.arbiters || []).join(", "));
+  set("xWant", f.want); set("xWantToken", f.wantToken); set("xTaker", f.taker); set("xExpiry", f.expiryHours);
+  if (f.unlockAt) { const t = new Date(f.unlockAt); set("xUnlock", new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); }
+  set("xSplit", (f.recipients || []).map((r) => `${r.address}, ${r.percent}`).join("\n"));
+  set("xStartIn", f.startInHours); set("xDur", f.durationHours); if (typeof f.cancelable === "boolean") set("xCancel", f.cancelable ? "1" : "0");
+  set("xSteps", (f.steps || []).join(", ")); set("xApprover", f.approver); set("xDeadline", f.deadlineDays);
+  setTimeout(() => $("#formCard")?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+  toast("Draft loaded. Check every field, then sign in your wallet.");
+}
+function aiUI() {
+  const b = document.createElement("button");
+  b.id = "aiFab"; b.type = "button"; b.innerHTML = `<span class="ai-dot"></span>Ask Sexte AI`;
+  const p = document.createElement("div");
+  p.id = "aiPanel"; p.hidden = true;
+  p.innerHTML = `<div class="ai-h"><span>Sexte AI <em>· Grok</em></span><button type="button" class="ai-x" aria-label="Close">✕</button></div>
+    <div class="ai-log" id="aiLog"><div class="ai-m bot">Describe a deal in plain words and I'll prepare it in the app. Example: <i>"Pay 0x… 2 HYPE when they deliver the logo within 3 days, refund me if they don't."</i><br><small>I never sign anything. You check the form and sign in your wallet.</small></div></div>
+    <form class="ai-f" id="aiForm"><textarea id="aiIn" rows="2" maxlength="1200" placeholder="Pay 0x… 1 HYPE when…"></textarea><button class="btn sky sm" type="submit">Send</button></form>`;
+  document.body.append(b, p);
+  const open = (on) => { p.hidden = !on; b.classList.toggle("on", on); if (on) $("#aiIn").focus(); };
+  b.addEventListener("click", () => open(p.hidden));
+  p.querySelector(".ai-x").addEventListener("click", () => open(false));
+  $("#aiIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#aiForm").requestSubmit(); } });
+  $("#aiForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("#aiIn").value.trim();
+    if (!text || AI.busy) return;
+    $("#aiIn").value = "";
+    AI.msgs.push({ role: "user", content: text });
+    add("me", esc(text));
+    const wait = add("bot ai-wait", "<span></span><span></span><span></span>");
+    AI.busy = true;
+    try {
+      const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: AI.msgs }) });
+      const j = await r.json().catch(() => ({}));
+      wait.remove();
+      if (!r.ok || j.error) {
+        add("bot err", esc(j.error || (r.status === 404 ? "Sexte AI runs once the site is on Vercel with XAI_API_KEY set." : "Something went wrong, try again.")));
+        AI.msgs.pop();
+      } else {
+        AI.msgs.push({ role: "assistant", content: JSON.stringify({ reply: j.reply, draft: j.draft }) });
+        const m = add("bot", esc(j.reply || "").replace(/\n/g, "<br>"));
+        if (j.draft) {
+          const rows = Object.entries(j.draft.fields).map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(Array.isArray(v) ? v.map((x) => (typeof x === "object" ? `${x.address.slice(0, 8)}… ${x.percent}%` : x)).join(", ") : String(v))}</b></div>`).join("");
+          const card = document.createElement("div");
+          card.className = "ai-draft";
+          card.innerHTML = `<div class="ai-dt">${BLOCK_NAME[j.draft.block]} draft</div>${rows || "<div><span>fields</span><b>none yet</b></div>"}<button type="button" class="btn sm">Load into the app →</button>`;
+          card.querySelector("button").addEventListener("click", () => { fillDraft(j.draft); if (innerWidth < 760) open(false); });
+          m.appendChild(card);
+        }
+      }
+    } catch {
+      wait.remove(); AI.msgs.pop();
+      add("bot err", "Sexte AI runs once the site is on Vercel with XAI_API_KEY set.");
+    }
+    AI.busy = false;
+  });
+  function add(cls, html) {
+    const d = document.createElement("div"); d.className = "ai-m " + cls; d.innerHTML = html;
+    $("#aiLog").appendChild(d); $("#aiLog").scrollTop = 1e9; return d;
+  }
+}
+aiUI();
+window.SEXTE.fillDraft = fillDraft;
